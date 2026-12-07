@@ -25,3 +25,10 @@
 - [V4] Player.gd의 카메라 기준 이동 줄은 윗절반만 보였다. 그 아래 코드(velocity, move_and_slide, 함수 호출 위치)와 줌 함수 본문은 화면에 없다. 회전은 내레이션이 "30도", 코드가 PI/32라 코드를 따랐다.
 - [V5] Flip Faces의 최종 상태, Use Lighting의 실제 값(내레이션은 on, 화면은 off로 보임)이 불확실하다. 셰이더에 의도가 의심스러운 줄이 있다(06 문서 6.4). 팔레트 양자화, 툰 셰이딩, HD-2D 스프라이트와 섞는 법은 영상에서 다루지 않는다.
 - 05 문서(모션·품질)는 영상이 아니라 웹 자료다. 링크가 없는 ➕ 항목은 일반 Godot 지식으로 썼고, 실행 검증은 하지 않았다.
+
+## 추가 영상 (V6, V7, V8)과 07 문서
+- [V6] 포그, 사막, 야간 색의 hex는 색 선택기를 조작하는 중에 찍혔다. 최종값과 다를 수 있다 [t=0:12:25] [t=0:19:44] [t=0:21:56]. 달빛 Energy는 화면 0.2, 내레이션 "0.2 or maybe 0.1"이다 [t=0:22:26]. AreaLight3D의 Area 섹션은 접혀 있어 값을 보지 못했다 [t=0:27:49]. Tonemap 섹션이 내내 접혀 있어 모드를 확인하지 못했다(기본값으로 추정). 그래서 03 문서의 Filmic/ACES 위에서는 Glow와 Contrast를 다시 맞춰야 한다.
+- [V7] Unity/Blender 화면이다. 라이트 카드 셰이더(scripts/light_card.gdshader)와 시작값(alpha 0.1~0.4)은 영상에 수치가 없어 추론으로 만들었다. 8.6 체크리스트는 내레이션이 아니라 게임 화면을 보고 읽은 패턴이다.
+- [V8] Unreal 화면이다. Godot 대응은 전부 추론이며 단위가 1:1로 바뀌지 않는다(Bloom 1.6, Sensor Width 600, Intensity 11531 등). FOV 35~45와 Ambient Cubemap은 내레이션과 슬라이드 기준이고 입력하는 화면은 없다. occlusion_fade.gdshader와 sway_vertex_color.gdshader는 기법만 영상에서 가져왔고 코드는 새로 썼다.
+- 07 문서는 웹 자료다. 링크된 셰이더는 버전(특히 Godot 4.3의 reverse-Z)에 따라 고쳐야 할 수 있다.
+- 새 셰이더 3개(light_card, occlusion_fade, sway_vertex_color)는 Godot에서 실행해 보지 않았다.
