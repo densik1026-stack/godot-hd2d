@@ -47,3 +47,27 @@
 ## 3.6 노멀맵 + 깜빡이는 램프 [V2]
 - 바닥 타일 머티리얼마다 노멀맵을 넣는다. 그러면 조명을 받을 때 코블스톤 요철이 살아난다 V2 [t=0:04:04] (⚠ 노멀맵을 만든 툴은 나오지 않음)
 - 램프에 라이트를 달고 코드로 깜빡이게 한다 V2 [t=0:04:15] (⚠ 코드 미공개. ➕ 예: OmniLight3D의 `light_energy`를 `_process`에서 `randf_range`로 조금씩 흔든다)
+
+## 3.7 대안 프리셋: 더 밝고 풍부한 룩 [V3]
+같은 작가의 Godot 4.0 영상에서 쓴 값이다. 3.2보다 GI와 반사를 더 많이 쓴다. 의미를 모르는 설정은 **극단값을 넣어 차이를 본 다음** 고른다 V3 [t=0:02:14]
+| 항목 | 값 (화면 그대로) |
+|---|---|
+| Sky | PanoramaSkyMaterial, Process Mode High-Quality, Radiance Size 256 V3 [t=0:02:29] |
+| Tonemap | **ACES**, Exposure 1.1, White 1 V3 [t=0:02:29] |
+| SSR | Enabled, Max Steps 32, Fade In 0.15, Fade Out 2, Depth Tolerance 0.2 V3 [t=0:02:29] |
+| SSIL | Enabled, Radius 5, Intensity 3, Sharpness 0.3, Normal Rejection 1 V3 [t=0:02:29] |
+| SDFGI | Enabled, Use Occlusion On, Read Sky Light On, Bounce Feedback 0.5, Cascades 4, Min Cell Size 0.2, Y Scale 75% V3 [t=0:02:31] |
+| Glow | Enabled, Normalized On, Intensity 2, Strength 1.05, **Bloom 0.2**, Blend Mode Softlight V3 [t=0:02:31] |
+| Adjustments | Enabled, Brightness 1.2, Contrast 1.1, Saturation 1 V3 [t=0:02:31] |
+| DOF | CameraAttributesPractical, **Far만** On, Far Distance 3, Transition 5, Amount 0.1 V3 [t=0:02:31] |
+| DirectionalLight3D | Energy 0.6, Indirect Energy 2, Bake Mode Dynamic, Shadow Opacity 0.8, Blur 1.5 V3 [t=0:02:26] |
+선택 기준: 3.2(V1)는 Filmic + Additive 글로우로 부드럽고 은은한 룩, 3.7(V3)은 ACES + SDFGI + SSR로 밝고 대비가 강한 룩이다.
+
+## 3.8 더 단순한 비네트 [V3]
+`Camera3D > CanvasLayer > ColorRect`(Full Rect)에 [../scripts/vignette_simple.gdshader](../scripts/vignette_simple.gdshader)를 건다. 최종값: Color 검정, Multiplier 0.1, Softness 0.9 V3 [t=0:03:28] [t=0:03:36]
+3.4의 셰이더와 달리 화면 텍스처를 읽지 않고, 가장자리만 반투명 검정으로 덮는다. 그래서 더 가볍다.
+
+## 3.9 움직이는 배경: 낙엽 + 하늘 회전 [V3]
+- World에 `GPUParticles2D`(화면 공간)를 추가한다. Texture = 낙엽 이미지, Emission Shape **Box**(Extents 50, 50, 50로 화면 전체), Gravity X를 **양수**로(왼쪽 위 → 오른쪽 아래) V3 [t=0:03:45]–[t=0:03:55]
+- 최종값: Amount 50, Lifetime 20, Fixed FPS 30, Direction (1, 0, 0), Spread 45, Scale Min 0.01 / Max 0.1 V3 [t=0:03:55]
+- 하늘을 천천히 회전시킨다(코드 미공개). ➕ 예: `$WorldEnvironment.environment.sky_rotation.y += delta * 0.01`

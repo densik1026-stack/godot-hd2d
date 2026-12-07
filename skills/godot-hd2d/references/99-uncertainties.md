@@ -19,3 +19,9 @@
 
 ## 검증
 - 실행 검증 없음: 이 머신에 Godot가 설치돼 있지 않다. GDScript/셰이더 코드는 문법만 눈으로 검토했다.
+
+## 추가 영상 (V3, V4, V5)
+- [V3] GridMap Cell Size의 z값, `animation_column`을 어떻게 증가시키는지, 하늘 회전 코드, 낙엽 Gravity X 값, 렌더러와 Import 설정은 화면에 없다. Camera3D Scale (5,5,5)의 의도를 알 수 없다. 소품 Texture Filter는 화면상 Linear Mipmap이지만, 픽셀아트라면 Nearest를 권한다.
+- [V4] Player.gd의 카메라 기준 이동 줄은 윗절반만 보였다. 그 아래 코드(velocity, move_and_slide, 함수 호출 위치)와 줌 함수 본문은 화면에 없다. 회전은 내레이션이 "30도", 코드가 PI/32라 코드를 따랐다.
+- [V5] Flip Faces의 최종 상태, Use Lighting의 실제 값(내레이션은 on, 화면은 off로 보임)이 불확실하다. 셰이더에 의도가 의심스러운 줄이 있다(06 문서 6.4). 팔레트 양자화, 툰 셰이딩, HD-2D 스프라이트와 섞는 법은 영상에서 다루지 않는다.
+- 05 문서(모션·품질)는 영상이 아니라 웹 자료다. 링크가 없는 ➕ 항목은 일반 Godot 지식으로 썼고, 실행 검증은 하지 않았다.

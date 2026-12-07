@@ -1,6 +1,6 @@
 # godot-hd2d — Claude Code 플러그인
 
-Godot 4(Forward+)에서 HD-2D 씬(3D 월드 위 2D 픽셀 캐릭터, GridMap 레벨, 그림자, Glow, DOF, 비네트, 갓레이)을 만드는 방법을 Claude에게 가르치는 스킬이다. 두 편의 튜토리얼 영상에서 추출했다(출처는 `skills/godot-hd2d/SKILL.md` 끝).
+Godot 4(Forward+)에서 HD-2D 씬(3D 월드 위 2D 픽셀 캐릭터, GridMap 레벨, 그림자, Glow, DOF, 비네트, 갓레이), 8방향 캐릭터·카메라 기준 이동, 떨림 제거·손맛 같은 모션 개선, 볼류메트릭 포그·GI 같은 그래픽 품질, 3D 픽셀화 셰이더까지 Claude에게 가르치는 스킬이다. 튜토리얼 영상 다섯 편과 공식 문서·포럼 자료에서 추출했다(출처는 `skills/godot-hd2d/SKILL.md` 끝).
 
 ## 설치 (Claude 데스크톱 앱 Code 탭 / Claude Code)
 

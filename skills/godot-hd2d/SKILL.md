@@ -1,6 +1,6 @@
 ---
 name: godot-hd2d
-description: Godot 4(Forward+)에서 옥토패스 트래블러풍 HD-2D 씬을 만든다 — 3D 월드 위 2D 픽셀 캐릭터(Sprite3D), GridMap 블록 레벨, Y-빌보드 소품, 그림자, WorldEnvironment(Filmic·SSAO·SSIL·Glow), 틸트시프트 DOF, 비네트, 갓레이, 그리고 SNES 맵을 HD-2D로 리메이크하는 작업 흐름. Use when 사용자가 "HD-2D", "옥토패스 스타일", "Godot에서 2D 스프라이트를 3D에", "픽셀아트 3D 씬", "Godot 블룸/DOF/갓레이", "SNES 게임 HD-2D 리메이크"를 말할 때.
+description: Godot 4(Forward+)에서 옥토패스 트래블러풍 HD-2D 씬을 만든다 — 3D 월드 위 2D 픽셀 캐릭터(Sprite3D, 8방향, 카메라 기준 이동), GridMap 블록 레벨, Y-빌보드 소품, 그림자, WorldEnvironment(Filmic/ACES·SSAO·SSIL·SDFGI·SSR·Glow), 틸트시프트 DOF, 비네트, 갓레이, 볼류메트릭 포그, 떨림(지터) 제거·squash/stretch·화면 흔들림 같은 모션 개선, 3D 픽셀화(SubViewport + 외곽선 셰이더), SNES 맵 HD-2D 리메이크 흐름. Use when 사용자가 "HD-2D", "옥토패스 스타일", "Godot에서 2D 스프라이트를 3D에", "픽셀아트 3D 씬", "Godot 블룸/DOF/갓레이", "캐릭터 떨림/지터", "손맛/game feel", "그래픽 퀄리티 올리기", "3D 픽셀아트", "SNES 게임 HD-2D 리메이크"를 말할 때.
 ---
 
 # Godot 4에서 HD-2D 씬 만들기
@@ -8,7 +8,7 @@ description: Godot 4(Forward+)에서 옥토패스 트래블러풍 HD-2D 씬을 �
 > Verification: not verified by execution (2026-12-07, 이 머신에 Godot 없음). 모든 값·코드는 영상 화면에서 옮겼다. ➕ 표시는 영상 밖에서 보충한 부분, ⚠ 표시는 화면에서 확인하지 못한 부분이다.
 
 결과물: 픽셀아트 캐릭터가 3D 블록 레벨을 걸어다니고, 그림자·블룸·배경 블러·비네트·빛줄기가 들어간 HD-2D 씬.
-출처 영상 두 편: [V1] Godot 4.1 HD-2D 튜토리얼(구현 세부), [V2] Chrono Trigger "End of Time" HD-2D 리메이크(원작 에셋 → 3D 작업 흐름).
+출처 영상 다섯 편: [V1] Godot 4.1 HD-2D 튜토리얼(구현 세부), [V2] Chrono Trigger "End of Time" HD-2D 리메이크(원작 에셋 → 3D 작업 흐름), [V3] 같은 작가의 Godot 4.0판(대안 조명 프리셋), [V4] HD-2D 캐릭터 코드(8방향, 카메라 기준 이동, 1인칭 전환), [V5] 3D 픽셀아트(SubViewport + 외곽선 셰이더). 모션 개선과 그래픽 품질은 공식 문서와 포럼에서 모았다(05 문서).
 
 ## Prerequisites
 - Godot **4.1.1.stable** V1 [t=0:00:05] 또는 4.3.stable V2 [t=0:01:16], 렌더러 **Forward+**
@@ -28,6 +28,18 @@ HD-2D 룩을 이루는 요소: 1 Pixel Art Player, 2 3D World, 3 Lighting and Sh
 | 4 | 조명·그림자·환경·블룸 | [references/03-lighting-postfx.md](references/03-lighting-postfx.md) |
 | 5 | DOF·비네트·갓레이 | [references/03-lighting-postfx.md](references/03-lighting-postfx.md) |
 | (리메이크) | 기존 2D 게임 맵을 HD-2D로 | [references/04-remake-workflow.md](references/04-remake-workflow.md) |
+| 6 | 떨림 제거, 손맛(squash·흔들림·히트스톱·먼지), 볼류메트릭 포그, GI, 색 보정, 스프라이트 노멀맵 | [references/05-motion-quality.md](references/05-motion-quality.md) |
+| (대안 스타일) | 3D 전체를 픽셀아트로 렌더링 + 외곽선 | [references/06-pixelated-3d.md](references/06-pixelated-3d.md) |
+
+| 상황 | 볼 곳 |
+|---|---|
+| 8방향 스프라이트 / 대각선 이동 | 01 문서 1.5 |
+| 카메라를 돌리면 이동 방향이 어긋남 | 01 문서 1.5 (`$PlayerSpringArm.transform.basis`) |
+| 1인칭 ↔ 3인칭 전환 | 01 문서 1.5 |
+| 캐릭터나 카메라가 떨림 | 05 문서 5.1 |
+| 움직임이 밋밋함 | 05 문서 5.2 |
+| 더 밝고 풍부한 조명 (SDFGI, SSR) | 03 문서 3.7, 05 문서 5.3 |
+| 진짜 빛줄기, 안개 | 05 문서 5.3 볼류메트릭 포그 |
 
 ## 1. 프로젝트 준비
 
@@ -83,5 +95,9 @@ HD-2D 룩을 이루는 요소: 1 Pixel Art Player, 2 3D World, 3 Lighting and Sh
 ## Source
 - [V1] "HD-2D Style in Godot 4.1" — https://www.youtube.com/watch?v=ZM9e2yKaybg (12:56). 자막: 영어 원본 자막. 약 12분 유용 / 1분 건너뜀(인트로, 후원 홍보)
 - [V2] "Can Godot Handle HD-2D? I Rebuilt Chrono Trigger's End of Time!" — https://www.youtube.com/watch?v=tNL8bKycdjk (6:38). 자막: 영어 자동 자막. 약 5분 유용 / 1.5분 건너뜀(다른 게임 소개, Patreon, 아웃트로)
-- 2026-12-07 video-to-skill로 추출. 컨택트 시트 37장 전부 검토(V1 28장, V2 9장)
+- [V3] "HD-2D Style in Godot 4.0" — Gamedev Aki — https://www.youtube.com/watch?v=A7txKkBkgXg (4:19). 자막: 영어 원본 자막. 약 4분 유용
+- [V4] "HD-2D Character Code in Godot 4.0" — Gamedev Aki — https://www.youtube.com/watch?v=NZ7EP1Kt_sI (3:48). 자막: 영어 원본 자막. 약 3.3분 유용
+- [V5] "3D Pixel Art in Godot 4.4 (Tutorial)" — Wabsa Studios — https://www.youtube.com/watch?v=gcdYZzAqkJ0 (8:04). 자막: 영어 원본 자막. 약 5분 유용
+- 2026-12-07 video-to-skill로 추출. 컨택트 시트 64장 전부 검토(V1 28, V2 9, V3 9, V4 8, V5 10)
+- 05 문서: Godot 공식 문서, Godot 포럼, Unreal Engine 개발자 인터뷰(링크는 문서 안에)
 - 확인 못 한 것: [references/99-uncertainties.md](references/99-uncertainties.md)

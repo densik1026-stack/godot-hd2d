@@ -1,6 +1,6 @@
 {
   "name": "godot-hd2d",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Godot 4에서 옥토패스풍 HD-2D 씬(Sprite3D 픽셀 캐릭터, GridMap 레벨, 그림자, Glow, DOF, 비네트, 갓레이)을 만드는 방법을 담은 스킬",
   "keywords": ["godot", "hd-2d", "pixel-art", "gamedev"]
 }

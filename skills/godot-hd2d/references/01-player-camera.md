@@ -102,3 +102,80 @@ func handle_zoom():
 4. 카메라에 높이 오프셋을 준다. 그래야 길이가 0이어도 1인칭 시점이 되지 않는다 [t=0:04:58]. ⚠ 오프셋 값과 SpringArm 기울기는 화면에 없다
 5. 카메라가 회전하므로 이동 방향도 카메라 기준으로 바꾼다 [t=0:05:07]. ⚠ 코드는 화면에 없다. ➕ 예: `var direction = (camera_arm.global_transform.basis * Vector3(input_dir.x, 0, input_dir.y)); direction.y = 0; direction = direction.normalized()`
 ⚠ 트윈이 도는 중에 키를 다시 누르면 중간 각도에서 ±90°가 더해진다. ➕ 목표 각도를 변수에 따로 저장해 두고 그 값에 더하면 각도가 어긋나지 않는다.
+
+## 1.5 8방향 캐릭터 + 카메라 기준 이동 [V4]
+같은 작가의 Godot 4.0 캐릭터 코드 영상이다. 1.3의 4방향 코드보다 확장된 버전이고, 1.4에서 빠져 있던 **카메라 기준 이동**이 화면에 나온다.
+
+**노드**: `Player`(CharacterBody3D) → `CollisionShape3D`, `Sprite3D`, `PlayerSpringArm`(SpringArm3D) → `Camera`, `AnimationPlayer` V4 [t=0:02:08]
+- Sprite3D: Billboard **Y-Billboard**, Shaded On, Alpha Cut **Opaque Pre-Pass**(그림자), Texture Filter **Nearest** V4 [t=0:00:42]–[t=0:00:58]
+- 일반 Billboard(Enabled)를 쓰면 위에서 내려다볼 때 스프라이트가 눕는다. 그래서 Y-Billboard를 쓴다 V4 [t=0:00:47]
+- 애니메이션: `@export var animation_column = 0`을 키 3개(0, 0.2, 0.4초)로 애니메이션하고, 길이 0.6초에 루프를 건다. `_ready()`에서 `$AnimationPlayer.play("movement")` V4 [t=0:01:57]–[t=0:02:08]
+
+**이동 (화면 그대로, 기본 템플릿에서 바뀐 줄)** V4 [t=0:02:09]
+```gdscript
+@export var SPEED = 5.0
+@export var JUMP_VELOCITY = 4.5
+var input_dir = Input.get_vector("move_left", "move_right", "move_front", "move_back")
+var direction = ($PlayerSpringArm.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+```
+핵심은 템플릿의 `transform.basis`(캐릭터 자신)를 **`$PlayerSpringArm.transform.basis`**로 바꾸는 것이다. 이렇게 하면 카메라를 돌려도 "앞"이 항상 화면 위쪽이 된다. 이 줄은 화면 아래쪽에 걸쳐 글자의 윗절반만 보였다(⚠). 그 아래 코드(velocity 적용, `move_and_slide()`, `update_facing(input_dir)`와 `update_animation()` 호출)는 화면에 나오지 않는다. ➕ 템플릿 그대로 `if direction: velocity.x = direction.x * SPEED; velocity.z = direction.z * SPEED`, `else`면 감속, 그 뒤 `move_and_slide()`로 이어지고, 마지막에 두 함수를 호출하면 된다.
+
+**8방향 facing** V4 [t=0:02:14]–[t=0:02:21]
+```gdscript
+func update_facing(input_dir):
+	if input_dir == Vector2(0,-1): facing = 8   # 카메라에서 멀어짐
+	if input_dir == Vector2(0,1):  facing = 12  # 카메라 쪽
+	if input_dir == Vector2(1,0):  facing = 10  # 오른쪽
+	if input_dir == Vector2(-1,0): facing = 14  # 왼쪽
+	if input_dir.x > 0 and input_dir.y > 0: facing = 11  # SE
+	if input_dir.x < 0 and input_dir.y > 0: facing = 13  # SW
+	if input_dir.x > 0 and input_dir.y < 0: facing = 9   # NE
+	if input_dir.x < 0 and input_dir.y < 0: facing = 15  # NW
+```
+(영상 코드를 한 줄씩으로 줄였다. 값은 화면 그대로다.) 입력이 0이면 어느 분기에도 걸리지 않으므로 마지막 방향이 그대로 유지된다.
+⚠ 상하좌우는 정확한 좌표가 들어와야 걸린다. 패드 스틱처럼 대각선이 섞인 입력에서는 대각선 분기만 걸린다.
+
+**frame 계산 — 시트 배치에 따라 공식이 다르다** V4 [t=0:02:29] [t=0:02:35]
+- 같은 방향의 애니메이션 프레임이 **세로(열)**로 쌓인 시트(Hframes 8): `$Sprite3D.frame = animation_column * 8 + facing`
+- **가로(행)**로 이어진 시트(방향당 4프레임): `$Sprite3D.frame = animation_column + facing*4`
+- [V3] 1줄 12프레임(4방향 × 3프레임) 시트: `$Sprite3D.frame = animation_column + (facing * 3)`, facing은 down 0 / right 1 / up 2 / left 3 V3 [t=0:01:41]
+- 일반식: 가로 배치면 `column + facing * 방향당프레임수`, 세로 배치면 `column * Hframes + facing`
+
+**카메라 회전 두 가지** V4 [t=0:02:57]
+- 스냅 회전: `is_action_just_pressed("rotate_snap_left/right")` → `y ± PI/2`, 0.5초 (1.4와 같다)
+- 연속 회전: `is_action_pressed("rotate_left/right")`(누르고 있는 동안) → `y ± PI/rotation_divisor`(32), 0.2초. 트윈 설정은 둘 다 `TRANS_SINE` / `EASE_OUT`
+- ⚠ 내레이션은 "30도"라고 하지만 코드는 PI/32(약 5.6°)다. 화면을 따른다.
+- 줌: `camera_distance` 1~`CAMERA_MAX_DISTANCE`(5), 3인칭일 때만. 함수 본문(increase_zoom/decrease_zoom)은 화면에 나오지 않는다 V4 [t=0:02:50]
+
+**1인칭/3인칭 전환** V4 [t=0:03:11]–[t=0:03:27]
+```gdscript
+var TPS_POSITION = Vector3(0,0,1)
+const FPS_POSITION = Vector3(0,0,0)
+
+func update_camera():
+	var tween = create_tween()
+	tween.set_trans(Tween.TRANS_SINE)
+	tween.set_ease(Tween.EASE_OUT)
+	if current_perspective == 0:
+		tween.tween_property($Camera,"position", TPS_POSITION, 0.5).from_current()
+		self.spring_length = camera_distance
+	if current_perspective == 1:
+		tween.tween_property($Camera,"position", FPS_POSITION, 0.5).from_current()
+		self.spring_length = 0
+
+func _unhandled_input(event: InputEvent) -> void:
+	if current_perspective == 1:
+		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	elif current_perspective == 0:
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
+		if event is InputEventMouseMotion:
+			rotate_y(-event.relative.x * 0.001)
+			$Camera.rotate_x(-event.relative.y * 0.001)
+			$Camera.rotation.x = clamp($Camera.rotation.x, deg_to_rad(-30), deg_to_rad(60))
+```
+3인칭으로 돌아올 때는 `rotation.y = 0`, `$Camera.rotation.x = 0`으로 리셋한다. 그러지 않으면 카메라가 틀어진 채로 남는다 V4 [t=0:03:11]
+
+## 1.6 더 단순한 카메라: SpringArm 없이 [V3]
+회전·줌이 필요 없으면 `Camera3D`를 플레이어 자식으로 바로 둔다. 화면값: Projection Perspective, FOV 75, Position (0, 0.2, 1.25), Rotation (-10, 0, 0) V3 [t=0:03:23]
+⚠ 같은 화면에 Scale (5, 5, 5)도 보이지만 의도는 알 수 없다. 플레이어의 크기 배율에 맞춘 값일 수 있다.
