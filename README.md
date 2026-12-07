@@ -4,6 +4,11 @@ Godot 4(Forward+)에서 HD-2D 씬(3D 월드 위 2D 픽셀 캐릭터, GridMap 레
 
 함께 들어 있는 **game-ui-design** 스킬은 촌스러운 게임 UI를 다듬는 과정(장르 관습 조사, 정보 표, 위계, 팔레트, 모양 언어, Godot Theme 레시피, UI 모션)을 담았다. 출처는 `skills/game-ui-design/SKILL.md` 끝.
 
+1.5.0에서 세 스킬이 추가됐다(영상 15편에서 추출, 출처는 각 SKILL.md 끝):
+- **combat-impact**: 전투 스킬 타격감. 히트스톱, trauma 흔들림, HDR 히트 플래시, 넉백, 3D 임팩트 파티클·데칼, 데미지 숫자, 3중 타격음, 피니셔 색수차, 일반·크리·피니셔 3단계, 피드백 구조
+- **character-animation**: 이동·공격·스킬 모션. 예비동작과 실루엣 반전, 스미어 프레임, 프레임별 ms 타이밍, 걷기·아이들, 가속·감속, 입력 100ms, 캔슬 창, AnimatedSprite3D 구현
+- **game-polish**: 게임 전체 퀄리티와 그래픽 디테일. 정체성 먼저, 마감 5패스, 앰비언트 파티클, 흔들리는 풀, 움직임 예산, 월드 반응, 세트 드레싱, 픽셀 디테일, 페이싱
+
 ## 설치 (Claude 데스크톱 앱 Code 탭 / Claude Code)
 
 메시지 입력창에 입력:
@@ -27,5 +32,5 @@ Copy-Item -Recurse "$env:TEMP\godot-hd2d\skills\godot-hd2d" "$HOME\.claude\skill
 
 ## 주의
 
-- 실행 검증은 하지 않았다(Godot 없는 환경에서 작성). 확인하지 못한 값은 `skills/godot-hd2d/references/99-uncertainties.md`에 있다.
+- 실행 검증은 하지 않았다(Godot 없는 환경에서 작성). 확인하지 못한 값은 각 스킬의 `references/99-uncertainties.md`에 있다.
 - `skills/godot-hd2d/scripts/vignette.gdshader`는 godotshaders.com의 "Color vignette"를 Godot 4용으로 고친 것이다. 원본 라이선스는 확인하지 않았다.

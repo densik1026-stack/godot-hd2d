@@ -26,6 +26,8 @@
 
 ## 5.2 손맛(Game Feel)
 
+> 이 절은 기본만 담았다. 층별 타격감(강도 3단계, 3D 임팩트 파티클, 타격음, 피드백 구조)은 같은 플러그인의 **combat-impact** 스킬, 공격 모션(예비동작, 스미어, 프레임별 타이밍)은 **character-animation** 스킬을 본다.
+
 공통 규칙 ([체크리스트](https://forum.godotengine.org/t/game-feel-checklist-for-godot-4-hit-stop-trauma-shake-coyote-time-and-more/145340), [GameAnalytics](https://www.gameanalytics.com/blog/squeezing-more-juice-out-of-your-game-design)):
 - 효과는 실제 행동(착지, 점프, 피격, 공격)에만 붙인다. 과하면 오히려 피로하다.
 - 같은 속성에 트윈과 다른 효과를 동시에 걸지 않는다. 서로 덮어쓴다.
