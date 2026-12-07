@@ -2,6 +2,8 @@
 
 Godot 4(Forward+)에서 HD-2D 씬(3D 월드 위 2D 픽셀 캐릭터, GridMap 레벨, 그림자, Glow, DOF, 비네트, 갓레이), 8방향 캐릭터·카메라 기준 이동, 떨림 제거·손맛 같은 모션 개선, 볼류메트릭 포그·GI 같은 그래픽 품질, 3D 픽셀화 셰이더, 그래픽 마감(라이트 카드, 그림자 프록시, 데칼, 전경 가림, 흔들리는 풀, 주간·야간·던전 조명 레시피), Compatibility 렌더러 대체 기법, UI/UX(픽셀 폰트, 테마, 대화창, 패드 조작)까지 Claude에게 가르치는 스킬이다. 튜토리얼 영상 여덟 편과 공식 문서·포럼 자료에서 추출했다(출처는 `skills/godot-hd2d/SKILL.md` 끝).
 
+함께 들어 있는 **game-ui-design** 스킬은 촌스러운 게임 UI를 다듬는 과정(장르 관습 조사, 정보 표, 위계, 팔레트, 모양 언어, Godot Theme 레시피, UI 모션)을 담았다. 출처는 `skills/game-ui-design/SKILL.md` 끝.
+
 ## 설치 (Claude 데스크톱 앱 Code 탭 / Claude Code)
 
 메시지 입력창에 입력:
