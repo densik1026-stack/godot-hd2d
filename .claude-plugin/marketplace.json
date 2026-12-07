@@ -1,0 +1,11 @@
+{
+  "name": "godot-hd2d",
+  "owner": { "name": "densik1026-stack" },
+  "plugins": [
+    {
+      "name": "godot-hd2d",
+      "source": "./",
+      "description": "Godot 4 HD-2D 씬 만들기 스킬"
+    }
+  ]
+}

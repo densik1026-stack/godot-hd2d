@@ -1,0 +1,29 @@
+# godot-hd2d — Claude Code 플러그인
+
+Godot 4(Forward+)에서 HD-2D 씬(3D 월드 위 2D 픽셀 캐릭터, GridMap 레벨, 그림자, Glow, DOF, 비네트, 갓레이)을 만드는 방법을 Claude에게 가르치는 스킬이다. 두 편의 튜토리얼 영상에서 추출했다(출처는 `skills/godot-hd2d/SKILL.md` 끝).
+
+## 설치 (Claude 데스크톱 앱 Code 탭 / Claude Code)
+
+메시지 입력창에 입력:
+
+```
+/plugin install godot-hd2d --marketplace densik1026-stack/godot-hd2d
+```
+
+(Claude Code 2.1.275 이전 버전: `/plugin marketplace add densik1026-stack/godot-hd2d` 다음 `/plugin install godot-hd2d@godot-hd2d`)
+
+설치 후 새 세션부터 "HD-2D", "옥토패스 스타일" 같은 말을 하면 자동으로 쓰이고, `/godot-hd2d:godot-hd2d`로 직접 부를 수도 있다.
+
+업데이트: `/plugin marketplace update godot-hd2d` · 삭제: `/plugin uninstall godot-hd2d`
+
+## 수동 설치 (플러그인 없이 스킬만)
+
+```powershell
+git clone https://github.com/densik1026-stack/godot-hd2d.git "$env:TEMP\godot-hd2d"
+Copy-Item -Recurse "$env:TEMP\godot-hd2d\skills\godot-hd2d" "$HOME\.claude\skills\godot-hd2d"
+```
+
+## 주의
+
+- 실행 검증은 하지 않았다(Godot 없는 환경에서 작성). 확인하지 못한 값은 `skills/godot-hd2d/references/99-uncertainties.md`에 있다.
+- `skills/godot-hd2d/scripts/vignette.gdshader`는 godotshaders.com의 "Color vignette"를 Godot 4용으로 고친 것이다. 원본 라이선스는 확인하지 않았다.

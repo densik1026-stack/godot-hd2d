@@ -1,0 +1,87 @@
+---
+name: godot-hd2d
+description: Godot 4(Forward+)에서 옥토패스 트래블러풍 HD-2D 씬을 만든다 — 3D 월드 위 2D 픽셀 캐릭터(Sprite3D), GridMap 블록 레벨, Y-빌보드 소품, 그림자, WorldEnvironment(Filmic·SSAO·SSIL·Glow), 틸트시프트 DOF, 비네트, 갓레이, 그리고 SNES 맵을 HD-2D로 리메이크하는 작업 흐름. Use when 사용자가 "HD-2D", "옥토패스 스타일", "Godot에서 2D 스프라이트를 3D에", "픽셀아트 3D 씬", "Godot 블룸/DOF/갓레이", "SNES 게임 HD-2D 리메이크"를 말할 때.
+---
+
+# Godot 4에서 HD-2D 씬 만들기
+
+> Verification: not verified by execution (2026-12-07, 이 머신에 Godot 없음). 모든 값·코드는 영상 화면에서 옮겼다. ➕ 표시는 영상 밖에서 보충한 부분, ⚠ 표시는 화면에서 확인하지 못한 부분이다.
+
+결과물: 픽셀아트 캐릭터가 3D 블록 레벨을 걸어다니고, 그림자·블룸·배경 블러·비네트·빛줄기가 들어간 HD-2D 씬.
+출처 영상 두 편: [V1] Godot 4.1 HD-2D 튜토리얼(구현 세부), [V2] Chrono Trigger "End of Time" HD-2D 리메이크(원작 에셋 → 3D 작업 흐름).
+
+## Prerequisites
+- Godot **4.1.1.stable** V1 [t=0:00:05] 또는 4.3.stable V2 [t=0:01:16], 렌더러 **Forward+**
+- 픽셀아트 스프라이트시트(캐릭터), 타일 텍스처, 파노라마 스카이 이미지, 갓레이용 파티클 텍스처(검은 배경 + 흰 형태)
+- (선택) Crocotile 3D — 타일로 3D 모델 만들기 V2 [t=0:03:26] / Blender — .blend 임포트 V1 [t=0:08:29]
+
+## 공략 순서
+
+HD-2D 룩을 이루는 요소: 1 Pixel Art Player, 2 3D World, 3 Lighting and Shadows, 4 Bloom, 5 Depth of Field, 6 Vignette, 7 God Rays V1 [t=0:01:24]. 아래 순서로 하나씩 쌓는다.
+
+| 단계 | 할 일 | 상세 |
+|---|---|---|
+| 0 | 프로젝트·입력 매핑·픽셀 텍스처 설정 | 아래 1번 |
+| 1 | 픽셀 플레이어 (Sprite3D + 애니메이션 + 방향) | [references/01-player-camera.md](references/01-player-camera.md) |
+| 2 | 회전/줌 카메라 (SpringArm3D) | [references/01-player-camera.md](references/01-player-camera.md) |
+| 3 | 블록 레벨 (GridMap) + 빌보드 소품 | [references/02-level-building.md](references/02-level-building.md) |
+| 4 | 조명·그림자·환경·블룸 | [references/03-lighting-postfx.md](references/03-lighting-postfx.md) |
+| 5 | DOF·비네트·갓레이 | [references/03-lighting-postfx.md](references/03-lighting-postfx.md) |
+| (리메이크) | 기존 2D 게임 맵을 HD-2D로 | [references/04-remake-workflow.md](references/04-remake-workflow.md) |
+
+## 1. 프로젝트 준비
+
+1. Project Manager → New Project → Renderer **Forward+** V1 [t=0:00:05]
+   - Mobile: 동작하지만 파라미터 재조정 필요. **Compatibility: HD-2D가 동작하지 않음** → 웹 게임이 목표면 다른 방법을 고려 V1 [t=0:00:15]
+2. Project Settings → Input Map에 액션 추가 (Deadzone 0.5) V1 [t=0:00:35]:
+   `move_up` W, `move_right` D, `move_left` A, `move_down` S, `rotate_right` E, `rotate_left` Q, `zoom_in` PageDown, `zoom_out` PageUp
+3. 픽셀아트 이미지 Import 탭: Compress **Mode: Lossless**, Detect 3D → **Compress To: Disabled** → Reimport → Preset을 기본값으로 저장 V1 [t=0:05:19] V1 [t=0:05:24]
+   ✔ Success: 3D에 올린 스프라이트의 색이 깨지지 않는다(VRAM 압축이 원인이었다) V1 [t=0:05:15]
+4. Project Settings(Advanced Settings On) → Rendering → Textures → Canvas Textures → **Default Texture Filter = Nearest** V1 [t=0:05:30]
+   ⚠ 이 설정은 2D(캔버스)용이다. **3D에서는 Sprite3D의 Texture Filter와 머티리얼의 Sampling → Filter를 각각 Nearest로** 설정한다(영상도 이후 따로 설정함) V1 [t=0:06:21] V1 [t=0:08:16]
+
+## 2. 핵심 설정 요약 (상세는 references)
+
+**플레이어** — CharacterBody3D → CollisionShape3D(CapsuleShape3D) + Sprite3D + AnimationPlayer V1 [t=0:01:30]–[t=0:03:03]
+- Sprite3D: Hframes 5, Vframes 5 (5×5 시트), Pixel Size 0.01, 오른쪽 방향은 왼쪽 프레임 + Flip H V1 [t=0:01:55] V1 [t=0:02:05]
+- 애니메이션 `walk`: 프레임당 0.15초 × 7 = 길이 1.05, Loop. 방향마다 트랙을 만들지 말고 `@export var animation_frame` 0~6만 애니메이션하고 `frame = animation_frame + facing * 7`을 코드로 계산 V1 [t=0:02:21]–[t=0:03:13]
+
+**카메라** — 플레이어 → SpringArm3D → Camera3D. 90° 회전과 줌(spring_length 1~4)은 Tween(TRANS_SINE, EASE_OUT, 0.5초)으로 V1 [t=0:04:05]–[t=0:04:58]. Camera3D FOV 75(기본 원근) V1 [t=0:10:52]
+
+**레벨** — BoxMesh + StaticBody3D 베이스 씬 → 블록마다 Inherited Scene → Scene → Export As → MeshLibrary → GridMap으로 칠하기(Shift 드래그 선택, Ctrl+F 채우기) V1 [t=0:05:58]–[t=0:07:27]
+
+**소품** — Sprite3D: Billboard **Y-Billboard**, Shaded On, Alpha Cut **Opaque Pre-Pass**(그림자 드리우기), Texture Filter Nearest V1 [t=0:08:12]–[t=0:08:20]
+
+**조명/환경** (값은 화면 그대로)
+| 항목 | 설정 |
+|---|---|
+| DirectionalLight3D | Shadow Enabled, Opacity 0.72, Blur 3.667, PSSM 4 Splits **Split 1 = 0**(블록형 픽셀 그림자), Blend Splits On V1 [t=0:09:10]–[t=0:09:25] |
+| Background | Mode Sky, Sky Material **PanoramaSkyMaterial** V1 [t=0:09:46] |
+| Tonemap | **Filmic** (부드러운 확산) — ACES는 고대비 V1 [t=0:09:55] |
+| SSAO / SSIL | 둘 다 Enabled, 기본값 V1 [t=0:10:00] V1 [t=0:10:03] |
+| Glow | Enabled, Blend Mode **Additive**, **Bloom 0.03~0.06**(화면 0.04) V1 [t=0:10:14]–[t=0:10:23] |
+| DOF | CameraAttributesPractical: Far Enabled, Far Distance 10, Far Transition 5, **Amount 0.05~0.1** → 리소스로 저장해 **플레이어 Camera3D → Attributes**에만 적용 V1 [t=0:10:28]–[t=0:10:52] |
+| Vignette | 카메라 아래 ColorRect + Godot 4로 포팅한 "Color vignette" 셰이더 → [scripts/vignette.gdshader](scripts/vignette.gdshader) V1 [t=0:11:14] |
+| God rays | GPUParticles3D + QuadMesh(Size x 10) + Add 블렌딩 + Box 방출 + Gravity 0 V1 [t=0:11:27]–[t=0:12:35] |
+
+## 원칙
+- 화면 효과(Bloom, DOF)는 은은하게 시작한다. 과하면 바로 티가 난다 V1 [t=0:10:14] V1 [t=0:10:35]
+- 반복 설정은 한 번만 정의: 임포트 프리셋, 머티리얼 복제, Inherited Scene, 저장한 CameraAttributes V1 [t=0:05:24] V1 [t=0:06:35] V1 [t=0:10:47]
+- 픽셀아트는 모든 경로에서 Nearest 필터 + 무손실 텍스처 V1 [t=0:05:19] V1 [t=0:08:16]
+- 2프레임짜리/평면 표현은 3D에서 트윈·라이트·입체 모델로 업그레이드한다 V2 [t=0:03:48] V2 [t=0:04:58]
+
+## Troubleshooting
+- 스프라이트가 흐릿함 → 3D 필터가 Linear → Sprite3D/머티리얼 Texture Filter = Nearest V1 [t=0:06:25]
+- 스프라이트 색이 뭉개짐 → VRAM 압축 → Import에서 Lossless + Compress To Disabled V1 [t=0:05:21]
+- 블록 텍스처 패턴이 이상함 → 머티리얼 UV1 Scale x 3, y 2, z 1 V1 [t=0:06:18]
+- GridMap 블록 사이 틈 → GridMap Cell → Size를 블록 크기에 맞추고 모든 블록을 같은 크기로 V1 [t=0:07:46]
+- 알파 스프라이트에 그림자가 없음 → Alpha Cut = Opaque Pre-Pass V1 [t=0:08:16]
+- 그림자 경계에 줄이 보임 → Blend Splits On V1 [t=0:09:20]
+- 에디터에서 DOF 때문에 작업이 불편함 → DOF를 WorldEnvironment에서 빼고 플레이어 Camera3D에만 적용 V1 [t=0:10:41]
+- 셰이더 에러 "SCREEN_TEXTURE has been removed in favor of using hint_screen_texture" → `uniform sampler2D SCREEN_TEXTURE : hint_screen_texture, filter_linear_mipmap;` 추가, `hint_color` → `source_color` V1 [t=0:11:14]
+
+## Source
+- [V1] "HD-2D Style in Godot 4.1" — https://www.youtube.com/watch?v=ZM9e2yKaybg (12:56). 자막: 영어 원본 자막. 약 12분 유용 / 1분 건너뜀(인트로, 후원 홍보)
+- [V2] "Can Godot Handle HD-2D? I Rebuilt Chrono Trigger's End of Time!" — https://www.youtube.com/watch?v=tNL8bKycdjk (6:38). 자막: 영어 자동 자막. 약 5분 유용 / 1.5분 건너뜀(다른 게임 소개, Patreon, 아웃트로)
+- 2026-12-07 video-to-skill로 추출. 컨택트 시트 37장 전부 검토(V1 28장, V2 9장)
+- 확인 못 한 것: [references/99-uncertainties.md](references/99-uncertainties.md)
