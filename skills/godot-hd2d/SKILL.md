@@ -1,6 +1,6 @@
 ---
 name: godot-hd2d
-description: Godot 4(Forward+)에서 옥토패스 트래블러풍 HD-2D 씬을 만든다 — 3D 월드 위 2D 픽셀 캐릭터(Sprite3D, 8방향, 카메라 기준 이동), GridMap 블록 레벨, Y-빌보드 소품, 그림자, WorldEnvironment(Filmic/ACES·SSAO·SSIL·SDFGI·SSR·Glow), 틸트시프트 DOF, 비네트, 갓레이, 볼류메트릭 포그, 떨림(지터) 제거·squash/stretch·화면 흔들림 같은 모션 개선, 3D 픽셀화(SubViewport + 외곽선 셰이더), 그래픽 마감(가짜 라이트 카드, 스프라이트 그림자 프록시, 데칼, Emission+라이트 쌍, 전경 가림 마스크, 흔들리는 풀, 맵별 환경 프로파일, 주간·야간·던전 조명 레시피), SNES 맵 HD-2D 리메이크 흐름. Use when 사용자가 "HD-2D", "옥토패스 스타일", "Godot에서 2D 스프라이트를 3D에", "픽셀아트 3D 씬", "Godot 블룸/DOF/갓레이", "캐릭터 떨림/지터", "손맛/game feel", "그래픽 퀄리티 올리기", "3D 픽셀아트", "SNES 게임 HD-2D 리메이크", "마감", "디테일 부족", "장면이 평평함", "야간 조명", "던전 조명"을 말할 때.
+description: Godot 4(Forward+)에서 옥토패스 트래블러풍 HD-2D 씬을 만든다 — 3D 월드 위 2D 픽셀 캐릭터(Sprite3D, 8방향, 카메라 기준 이동), GridMap 블록 레벨, Y-빌보드 소품, 그림자, WorldEnvironment(Filmic/ACES·SSAO·SSIL·SDFGI·SSR·Glow), 틸트시프트 DOF, 비네트, 갓레이, 볼류메트릭 포그, 떨림(지터) 제거·squash/stretch·화면 흔들림 같은 모션 개선, 3D 픽셀화(SubViewport + 외곽선 셰이더), 그래픽 마감(가짜 라이트 카드, 스프라이트 그림자 프록시, 데칼, Emission+라이트 쌍, 전경 가림 마스크, 흔들리는 풀, 맵별 환경 프로파일, 주간·야간·던전 조명 레시피), Compatibility 렌더러 대체 기법, UI/UX(픽셀 폰트, 정수 스케일, 테마, 대화창, 패드 포커스, 데미지 숫자), SNES 맵 HD-2D 리메이크 흐름. Use when 사용자가 "HD-2D", "옥토패스 스타일", "Godot에서 2D 스프라이트를 3D에", "픽셀아트 3D 씬", "Godot 블룸/DOF/갓레이", "캐릭터 떨림/지터", "손맛/game feel", "그래픽 퀄리티 올리기", "3D 픽셀아트", "SNES 게임 HD-2D 리메이크", "마감", "디테일 부족", "장면이 평평함", "야간 조명", "던전 조명", "Compatibility 렌더러", "UI", "대화창", "메뉴"를 말할 때.
 ---
 
 # Godot 4에서 HD-2D 씬 만들기
@@ -35,6 +35,8 @@ HD-2D 룩을 이루는 요소: 1 Pixel Art Player, 2 3D World, 3 Lighting and Sh
 | 9 | 그림자 프록시, 틸트시프트, 갓레이, 고보, 물, 데칼, Emission | [references/07-graphics-advanced.md](references/07-graphics-advanced.md) |
 | 10 | 아트 디렉션: 카메라에 맞춘 아트, 라이트 카드, 디테일 패스 | [references/08-art-direction-finish.md](references/08-art-direction-finish.md) |
 | 마감 점검 | 전체 체크리스트 | 07 문서 7.8 |
+| (Compatibility) | 저사양·웹 렌더러에서 빠진 기능 대체 | [references/11-compatibility-renderer.md](references/11-compatibility-renderer.md) |
+| 11 | UI/UX: 해상도, 픽셀 폰트, 테마, 대화창, 패드 조작, 월드 위 UI | [references/12-ui-ux.md](references/12-ui-ux.md) |
 
 | 상황 | 볼 곳 |
 |---|---|
@@ -53,11 +55,15 @@ HD-2D 룩을 이루는 요소: 1 Pixel Art Player, 2 3D World, 3 Lighting and Sh
 | 던전, 실내 조명 | 10 문서 10.4, 09 문서 9.5 실내 트릭 |
 | 캐릭터가 나무나 지붕에 가려짐 | 09 문서 9.5 전경 가림 마스크 |
 | 환경이 너무 거칠고 각짐 | 09 문서 9.4 |
+| 프로젝트가 Compatibility 렌더러 | 11 문서 (DOF는 11.2 화면 틸트시프트) |
+| UI 글씨가 흐리거나 픽셀이 들쭉날쭉 | 12 문서 12.1 |
+| 비네트·틸트시프트가 UI를 덮음 | 12 문서 12.3 |
+| 패드로 메뉴 조작이 안 됨 | 12 문서 12.5 |
 
 ## 1. 프로젝트 준비
 
 1. Project Manager → New Project → Renderer **Forward+** V1 [t=0:00:05]
-   - Mobile: 동작하지만 파라미터 재조정 필요. **Compatibility: HD-2D가 동작하지 않음** → 웹 게임이 목표면 다른 방법을 고려 V1 [t=0:00:15]
+   - Mobile: 동작하지만 파라미터 재조정 필요. V1은 "Compatibility에서는 HD-2D가 동작하지 않는다"고 했지만 V1 [t=0:00:15] 이는 4.1 시절 기준이다. 지금은 대부분 가능하다: SSIL, SDFGI, 볼류메트릭 포그, 카메라 DOF, Decal, FXAA/TAA만 빠지고 대체 기법이 있다 → [references/11-compatibility-renderer.md](references/11-compatibility-renderer.md)
 2. Project Settings → Input Map에 액션 추가 (Deadzone 0.5) V1 [t=0:00:35]:
    `move_up` W, `move_right` D, `move_left` A, `move_down` S, `rotate_right` E, `rotate_left` Q, `zoom_in` PageDown, `zoom_out` PageUp
 3. 픽셀아트 이미지 Import 탭: Compress **Mode: Lossless**, Detect 3D → **Compress To: Disabled** → Reimport → Preset을 기본값으로 저장 V1 [t=0:05:19] V1 [t=0:05:24]
@@ -117,5 +123,6 @@ HD-2D 룩을 이루는 요소: 1 Pixel Art Player, 2 3D World, 3 Lighting and Sh
 - [V8] "How to make HD 2D Games in Unreal Engine 5" — Cobra Code — https://www.youtube.com/watch?v=SEk51GQdeag (9:14). UE5 화면, Godot 대응은 ⚠ 추론
 - 2026-12-08 추가 컨택트 시트 63장 검토(V6 34, V7 15, V8 14) → 총 127장
 - 07 문서: godotshaders.com, Godot 포럼, 공식 문서(링크는 문서 안에)
+- 11, 12 문서: Godot 4.7 공식 문서(렌더러 비교표, 해상도, 폰트, 포커스, Label, Camera3D)와 일반 게임 UI 관행. 영상 출처 없음
 - 05 문서: Godot 공식 문서, Godot 포럼, Unreal Engine 개발자 인터뷰(링크는 문서 안에)
 - 확인 못 한 것: [references/99-uncertainties.md](references/99-uncertainties.md)

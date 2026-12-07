@@ -32,3 +32,8 @@
 - [V8] Unreal 화면이다. Godot 대응은 전부 추론이며 단위가 1:1로 바뀌지 않는다(Bloom 1.6, Sensor Width 600, Intensity 11531 등). FOV 35~45와 Ambient Cubemap은 내레이션과 슬라이드 기준이고 입력하는 화면은 없다. occlusion_fade.gdshader와 sway_vertex_color.gdshader는 기법만 영상에서 가져왔고 코드는 새로 썼다.
 - 07 문서는 웹 자료다. 링크된 셰이더는 버전(특히 Godot 4.3의 reverse-Z)에 따라 고쳐야 할 수 있다.
 - 새 셰이더 3개(light_card, occlusion_fade, sway_vertex_color)는 Godot에서 실행해 보지 않았다.
+
+## 11, 12 문서 (Compatibility, UI/UX)
+- 영상이 아니라 Godot 4.7 공식 문서와 일반 관행으로 썼다. Compatibility에서 SSAO가 되는 것은 4.7 문서 기준이며, 낮은 버전에서는 다를 수 있다.
+- Compatibility의 깊이 NDC 변환식(`vec3(SCREEN_UV, depth) * 2.0 - 1.0`)은 공식 문서 Advanced post-processing의 기억에 따른 것으로, 이번에 페이지를 다시 확인하지 않았다.
+- tilt_shift_compat.gdshader, dialogue_box.gd는 새로 썼고 실행해 보지 않았다. 12.2의 창 스타일 값은 관행이며 특정 게임의 수치가 아니다.
