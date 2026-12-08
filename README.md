@@ -16,6 +16,10 @@ Godot 4(Forward+)에서 HD-2D 씬(3D 월드 위 2D 픽셀 캐릭터, GridMap 레
 - **bettermakegame** — 조작감·타격감·UI/HUD 설계와 개선 ([원본](https://github.com/Ddrubok/bettermakegame))
 - **game-vfx** — 게임풍에 맞는 이펙트 제작·내보내기·연결 ([원본](https://github.com/Ddrubok/game-vfx), Three.js 고지는 NOTICE.md)
 
+1.8.0에서 두 스킬이 추가됐다(둘 다 Godot 4.7.2에서 자체 테스트 통과):
+- **combat-math** — 치명타 확률·배율·상한, 데미지 파이프라인 순서, 스탯→확률 체감 곡선, 연속 불운 방지 PRD(C를 이분법으로 계산), 방어 공식, 시드 RNG, 몬테카를로 밸런스 회귀 테스트
+- **godot-performance** — 측정 먼저(perf_probe.gd로 프레임 p95·draw call JSON 리포트), 병목 분류, draw call·조명·파티클·스크립트·메모리 최적화, Low/Medium/High 품질 티어. 합의한 룩은 묻지 않고 깎지 않는다
+
 ## 설치 (Claude 데스크톱 앱 Code 탭 / Claude Code)
 
 메시지 입력창에 입력:

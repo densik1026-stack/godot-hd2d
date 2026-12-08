@@ -1,6 +1,6 @@
 ---
 name: game-check
-description: 명령어 하나로 Godot 4 HD-2D 게임 전체를 검사한다 — 이 플러그인의 스킬 다섯 개(godot-hd2d 조명·포스트, game-ui-design, combat-impact, character-animation, game-polish)와 함께 담긴 kill-game-slop(AI 티·군더더기·잘못된 안내), bettermakegame(조작감·UI), game-vfx(이펙트)를 영역별 점검자로 돌리고, 영역 난이도를 자동 판단해 Haiku·Sonnet·Opus·Fable 서브에이전트에 나눠 맡기며, graphify 그래프와 ponytail 원칙으로 토큰을 아낀다. 기본은 보고만, --fix를 붙이면 확정 결함만 고친다. Use when 사용자가 "/game-check", "게임 전체 검사", "전체 점검", "한 번에 다 검사", "출시 전 점검", "퀄리티 검사 돌려줘"를 말할 때.
+description: 명령어 하나로 Godot 4 HD-2D 게임 전체를 검사한다 — 이 플러그인의 스킬 일곱 개(godot-hd2d 조명·포스트, game-ui-design, combat-impact, character-animation, game-polish, combat-math 전투 수치, godot-performance 성능)와 함께 담긴 kill-game-slop(AI 티·군더더기·잘못된 안내), bettermakegame(조작감·UI), game-vfx(이펙트)를 영역별 점검자로 돌리고, 영역 난이도를 자동 판단해 Haiku·Sonnet·Opus·Fable 서브에이전트에 나눠 맡기며, graphify 그래프와 ponytail 원칙으로 토큰을 아낀다. 기본은 보고만, --fix를 붙이면 확정 결함만 고친다. Use when 사용자가 "/game-check", "게임 전체 검사", "전체 점검", "한 번에 다 검사", "출시 전 점검", "퀄리티 검사 돌려줘"를 말할 때.
 ---
 
 # 게임 전체 검사 (한 번에)
@@ -41,7 +41,9 @@ description: 명령어 하나로 Godot 4 HD-2D 게임 전체를 검사한다 —
 | D 폴리시·분위기 | T1 → opus | game-polish | 0단계 분위기 단어에 어긋나는 요소, 정지 테스트, 움직임 예산, 세트 드레싱 |
 | E 모션 | T1 → opus | character-animation | 예비동작, 타이밍, 이동 가감속, 입력 반응 100ms |
 | F 타격감·이펙트 | T1 → opus | combat-impact, game-vfx(있으면) | 히트스톱·흔들림·플래시 강도 단계, 텔레그래프 가독성, 이펙트 정리(취소·씬 종료) |
-| G 종합 판단 | T0 → fable | 위 결과 전부 | 영역 간 충돌(예: "금빛은 길에만" 규칙 vs 이펙트), 우선순위, 고칠 순서 |
+| H 전투 수치 | T2 → sonnet high | combat-math | 치명타 확률·배율·상한, 파이프라인 순서(랜덤 1회), 전역 randf 사용, 연속 불운(PRD 필요 여부), 숫자가 데이터로 분리됐는지. 있으면 `scripts/test_crit_math.gd` 방식 시뮬레이션 |
+| I 성능 | T2 → sonnet high | godot-performance | 창 모드로 `perf_probe` 측정(헤드리스 수치 금지), 프레임 p95, draw call, 그림자 라이트 수, 상시 `_process`. 룩을 깎는 제안은 "선택 제안"으로만 |
+| G 종합 판단 | T0 → fable | A~I 결과 전부 | 영역 간 충돌(예: "금빛은 길에만" 규칙 vs 이펙트), 우선순위, 고칠 순서 |
 
 ### 난이도 자동 판단 (영역마다, 띄우기 전에 즉시)
 
@@ -85,7 +87,7 @@ graphify-out/graph.json이 있으면 graphify query로 찾아라.
 
 ## 5. 종합 (T0, Fable)
 
-G 점검자(`route-t0`, 없으면 `model: fable`)에 A~F 보고만 넘긴다(원본 파일 X). 결과:
+G 점검자(`route-t0`, 없으면 `model: fable`)에 A~F, H, I 보고만 넘긴다(원본 파일 X). 결과:
 1. **지금 고칠 것** — 확정 결함, 영향 큰 순, 최대 10개
 2. **확인 필요** — 가설과 확인 방법
 3. **선택 제안** — 분위기 단어 기준으로 득실 한 줄씩
