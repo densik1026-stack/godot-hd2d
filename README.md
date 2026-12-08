@@ -11,6 +11,11 @@ Godot 4(Forward+)에서 HD-2D 씬(3D 월드 위 2D 픽셀 캐릭터, GridMap 레
 
 1.6.0에서 **game-check**(`/godot-hd2d:game-check`)가 추가됐다: 명령어 하나로 위 스킬 전부와, 설치돼 있으면 kill-game-slop·bettermakegame·game-vfx까지 영역별로 돌려 전체를 검사한다. 영역 난이도를 판단해 Haiku(수집)·Sonnet(체크리스트)·Opus(원인 분석)·Fable(종합 판단)에 나눠 맡기고, graphify 그래프가 있으면 그것으로 읽어 토큰을 아낀다. 기본은 보고만, `--fix`로 확정 결함만 고친다.
 
+1.7.0에서 외부 스킬 세 개를 함께 담았다(모두 MIT, 원저작자 Ddrubok, 각 폴더의 LICENSE 유지, 수정 없음):
+- **kill-game-slop** — 군더더기 문구, 실제 상태와 다른 안내, 어긋난 연출 점검 ([원본](https://github.com/Ddrubok/kill-game-slop))
+- **bettermakegame** — 조작감·타격감·UI/HUD 설계와 개선 ([원본](https://github.com/Ddrubok/bettermakegame))
+- **game-vfx** — 게임풍에 맞는 이펙트 제작·내보내기·연결 ([원본](https://github.com/Ddrubok/game-vfx), Three.js 고지는 NOTICE.md)
+
 ## 설치 (Claude 데스크톱 앱 Code 탭 / Claude Code)
 
 메시지 입력창에 입력:

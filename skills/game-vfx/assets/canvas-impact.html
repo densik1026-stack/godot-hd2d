@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game VFX · 효과 제작 예제</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { margin: 0; background: #f3f1ec; color: #242a30; }
+  main { max-width: 760px; margin: 32px auto; padding: 0 20px 32px; }
+  h1 { font-size: 28px; margin-bottom: 8px; }
+  p { line-height: 1.6; }
+  .stage { background: #15212c; border: 1px solid #87909a; border-radius: 12px; margin: 20px 0; }
+  canvas { display: block; width: 100%; max-width: 512px; height: auto; margin: auto; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin: 16px 0; }
+  label { display: inline-flex; align-items: center; gap: 8px; }
+  button, select, input { font: inherit; }
+  button, select, input[type=number] { padding: 8px 12px; background: #fff; color: #242a30; border: 1px solid #6c7680; border-radius: 6px; }
+  button { cursor: pointer; }
+  button:hover { background: #e0edea; }
+  input[type=range] { width: min(46vw, 300px); }
+  input[type=number] { width: 80px; }
+  input[type=color] { width: 44px; height: 34px; border: 0; padding: 0; }
+  :focus-visible { outline: 3px solid #147e8f; outline-offset: 3px; }
+  small, .note { color: #4e5962; }
+  #status { min-height: 1.6em; }
+</style>
+<main>
+  <nav aria-label="Language"><a href="?lang=en" lang="en">English</a> · <a href="?lang=ko" lang="ko">한국어</a></nav>
+  <small>GAME VFX / EDITABLE CANVAS EXAMPLE</small>
+  <h1>게임 이펙트 제작 예제</h1>
+  <p>충격파, 방향성 베기, 반복되는 불씨를 비교하고 필요한 크기로 저장하세요. 예제의 스타일은 프로젝트에 맞게 바꿀 수 있습니다.</p>
+  <div class="stage" id="stage"><canvas id="preview" width="512" height="512" aria-label="충격파 미리보기">Canvas를 지원하는 브라우저가 필요합니다.</canvas></div>
+  <div class="controls">
+    <label>효과 <select id="effect"><option value="impact">충격파</option><option value="slash">방향성 베기</option><option value="embers">불씨 반복</option></select></label>
+    <button id="replay">다시 재생</button><button id="pause">멈춤</button>
+    <label>시간 <input id="time" type="range" min="0" max="0.8" step="0.001" value="0.18"></label>
+    <output id="timeValue">0.180 s</output>
+  </div>
+  <div class="controls">
+    <label>색상 <input id="color" type="color" value="#29b8ad"></label>
+    <label>시드 <input id="seed" type="number" min="0" max="99999" step="1" value="23"></label>
+    <label>배경 <select id="background"><option value="#15212c">어두움</option><option value="#f5f2eb">밝음</option><option value="checker">투명 확인</option></select></label>
+    <label><input id="reduced" type="checkbox">움직임 줄이기</label>
+  </div>
+  <div class="controls">
+    <label>출력 크기 <select id="size"><option value="64">64px</option><option value="128">128px</option><option value="256">256px</option><option value="512" selected>512px</option></select></label>
+    <label>프레임 수 <input id="frames" type="number" min="4" max="60" step="1" value="20" required></label>
+    <label>길이(초) <input id="duration" type="number" min="0.1" max="5" step="0.1" value="0.8" required></label>
+    <output id="budget"></output>
+  </div>
+  <div class="controls">
+    <button id="frame">현재 장면 PNG</button>
+    <button id="sheet">전체 시트 PNG</button>
+    <button id="metadata">시트 정보 JSON</button>
+  </div>
+  <p class="note">PNG에는 배경이 들어가지 않습니다. 각 구간의 중간 장면을 저장합니다. 길이는 충격파·베기의 전체 시간 또는 불씨의 한 주기입니다. 같은 설정에서 PNG와 JSON을 각각 저장하세요. 메모리 표시는 비압축 RGBA8 픽셀의 계산값이며 실제 GPU 사용량은 아닙니다.</p>
+  <p id="status" role="status" aria-live="polite"></p>
+</main>
+<script>
+"use strict";
+const language = new URLSearchParams(location.search).get('lang') === 'ko' ? 'ko' : 'en';
+document.documentElement.lang = language;
+const english = {
+  'Game VFX · 효과 제작 예제': 'Game VFX · Effect creation example',
+  '게임 이펙트 제작 예제': 'Game effect creation example',
+  '충격파, 방향성 베기, 반복되는 불씨를 비교하고 필요한 크기로 저장하세요. 예제의 스타일은 프로젝트에 맞게 바꿀 수 있습니다.': 'Compare impacts, directional slashes and looping embers, then export at the size you need. Adapt the example styles to your project.',
+  '충격파 미리보기': 'Effect preview', 'Canvas를 지원하는 브라우저가 필요합니다.': 'A browser with Canvas support is required.',
+  '효과': 'Effect', '충격파': 'Impact', '방향성 베기': 'Directional slash', '불씨 반복': 'Looping embers',
+  '다시 재생': 'Replay', '멈춤': 'Pause', '시간': 'Time', '색상': 'Color', '시드': 'Seed',
+  '배경': 'Background', '어두움': 'Dark', '밝음': 'Light', '투명 확인': 'Transparency checker',
+  '움직임 줄이기': 'Reduced motion', '출력 크기': 'Export size', '프레임 수': 'Frames', '길이(초)': 'Duration (s)',
+  '현재 장면 PNG': 'Current frame PNG', '전체 시트 PNG': 'Sprite sheet PNG', '시트 정보 JSON': 'Sheet metadata JSON',
+  'PNG에는 배경이 들어가지 않습니다. 각 구간의 중간 장면을 저장합니다. 길이는 충격파·베기의 전체 시간 또는 불씨의 한 주기입니다. 같은 설정에서 PNG와 JSON을 각각 저장하세요. 메모리 표시는 비압축 RGBA8 픽셀의 계산값이며 실제 GPU 사용량은 아닙니다.': 'PNGs exclude the background and sample the midpoint of each frame interval. Duration is the full impact/slash lifetime or one ember cycle. Save PNG and JSON with the same settings. Memory is calculated from uncompressed RGBA8 pixels, not measured GPU usage.',
+  '출력 크기 64–512px, 프레임 4–60장, 길이 0.1–5초와 올바른 색상·시드를 지정하세요.': 'Choose an export size of 64–512 px, 4–60 frames, 0.1–5 seconds, and a valid color and seed.',
+  ' 다운로드를 요청했습니다. 브라우저의 다운로드 목록을 확인하세요.': ' download requested. Check your browser downloads.',
+  'PNG를 만들지 못했습니다.': 'Could not create the PNG.'
+};
+const translate = value => language === 'en' ? english[value] ?? value : value;
+document.title = translate(document.title);
+const textNodes = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+while (textNodes.nextNode()) {
+  const node = textNodes.currentNode, key = node.textContent.trim();
+  if (Object.hasOwn(english, key)) node.textContent = node.textContent.replace(key, translate(key));
+}
+for (const node of document.querySelectorAll('[aria-label]')) node.setAttribute('aria-label', translate(node.getAttribute('aria-label')));
+document.querySelector('nav').setAttribute('aria-label', language === 'ko' ? '언어' : 'Language');
+document.querySelector(`nav a[lang="${language}"]`).setAttribute('aria-current', 'page');
+const SIZE = 512;
+const EFFECTS = { impact: "smooth-impact", slash: "directional-slash", embers: "ember-loop" };
+const el = id => document.getElementById(id);
+const canvas = el("preview"), ctx = canvas.getContext("2d");
+const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+el("reduced").checked = motionPreference.matches;
+let time = 0.18, raf = 0;
+
+function options() {
+  return validateOptions({ color: el("color").value, seed: Math.max(0, Math.min(99999, Math.trunc(Number(el("seed").value) || 0))), reducedMotion: el("reduced").checked,
+    effect: el("effect").value, size: Number(el("size").value), frames: el("frames").valueAsNumber, duration: el("duration").valueAsNumber });
+}
+function validateOptions(input = {}) {
+  const o = { color: "#29b8ad", seed: 23, reducedMotion: false, effect: "impact", size: 512, frames: 20, duration: 0.8, ...input };
+  if (!Object.hasOwn(EFFECTS, o.effect) || ![64, 128, 256, 512].includes(o.size) ||
+      !Number.isInteger(o.frames) || o.frames < 4 || o.frames > 60 ||
+      !Number.isFinite(o.duration) || o.duration < .1 || o.duration > 5 ||
+      !/^#[\da-f]{6}$/i.test(o.color) || !Number.isFinite(o.seed)) {
+    throw new RangeError(translate("출력 크기 64–512px, 프레임 4–60장, 길이 0.1–5초와 올바른 색상·시드를 지정하세요."));
+  }
+  return o;
+}
+function safe(action) {
+  try { action(); } catch (error) { stop(); el("status").textContent = error.message; }
+}
+function randomSource(seed) {
+  let n = seed >>> 0;
+  return () => { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; };
+}
+function rgba(hex, alpha) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${alpha})`;
+}
+
+// All motion is a function of absolute seconds and seed; no previous frame is needed.
+// Caller owns clearing and placement. The effect's local pivot is (256, 256).
+function drawImpact(c, seconds, o) {
+  o = validateOptions(o);
+  if (!Number.isFinite(seconds) || seconds < 0) return;
+  if (o.effect === "embers") { drawEmbers(c, seconds / o.duration, o); return; }
+  if (seconds <= 0 || seconds >= o.duration) return;
+  const p = seconds / o.duration;
+  if (o.effect === "slash") { drawSlash(c, p, o); return; }
+  const fade = Math.pow(1 - p, 1.7) * Math.min(1, p / 0.055);
+  c.save();
+  c.translate(SIZE / 2, SIZE / 2);
+  c.globalCompositeOperation = "source-over";
+  if (o.reducedMotion) {
+    c.globalAlpha = fade;
+    c.strokeStyle = o.color;
+    c.lineWidth = 4;
+    c.beginPath(); c.arc(0, 0, 26, 0, Math.PI * 2); c.stroke();
+    c.restore(); return;
+  }
+  const radius = 12 + 174 * (1 - Math.pow(1 - p, 3));
+  const glow = c.createRadialGradient(0, 0, 0, 0, 0, radius * 1.13);
+  glow.addColorStop(0, rgba(o.color, 0.25 * fade));
+  glow.addColorStop(0.58, rgba(o.color, 0.09 * fade));
+  glow.addColorStop(1, rgba(o.color, 0));
+  c.fillStyle = glow;
+  c.beginPath(); c.arc(0, 0, radius * 1.13, 0, Math.PI * 2); c.fill();
+  c.globalAlpha = fade;
+  c.strokeStyle = o.color;
+  c.lineWidth = 1 + 8 * (1 - p);
+  c.beginPath(); c.arc(0, 0, radius, 0, Math.PI * 2); c.stroke();
+  c.globalAlpha = fade * 0.4;
+  c.lineWidth = 1.5;
+  c.beginPath(); c.arc(0, 0, radius * 0.84, 0, Math.PI * 2); c.stroke();
+  const random = randomSource(o.seed);
+  c.lineCap = "round";
+  for (let i = 0; i < 38; i++) {
+    const angle = (i + random() * 0.65) / 38 * Math.PI * 2;
+    const distance = 18 + (88 + random() * 105) * Math.pow(p, 0.66);
+    const length = (4 + random() * 19) * (1 - p);
+    c.lineWidth = 0.7 + random() * 2.2;
+    c.globalAlpha = fade * (0.45 + random() * 0.55);
+    c.beginPath();
+    c.moveTo(Math.cos(angle) * distance, Math.sin(angle) * distance);
+    c.lineTo(Math.cos(angle) * (distance + length), Math.sin(angle) * (distance + length));
+    c.stroke();
+  }
+  c.restore();
+}
+function drawSlash(c, p, o) {
+  c.save(); c.translate(256, 256);
+  c.globalCompositeOperation = "source-over";
+  c.globalAlpha = Math.min(1, p / .08) * Math.pow(1 - p, 1.3);
+  c.rotate(-.28);
+  if (!o.reducedMotion) c.translate(-30 + 60 * p, 0);
+  c.fillStyle = o.color;
+  // A tapered curved ribbon, deliberately different from a radial shockwave.
+  c.beginPath(); c.moveTo(-166, 38); c.quadraticCurveTo(-18, -118, 162, -30);
+  c.quadraticCurveTo(10, -67, -166, 38); c.fill();
+  c.strokeStyle = o.color; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(-145, 55); c.quadraticCurveTo(-36, -43, 90, -21); c.stroke();
+  c.restore();
+}
+function drawEmbers(c, cycles, o) {
+  c.save(); c.globalCompositeOperation = "source-over";
+  const random = randomSource(o.seed);
+  for (let i = 0; i < 28; i++) {
+    const phase = random(), x = 110 + random() * 292, drift = (random() - .5) * 50;
+    const length = 5 + random() * 13;
+    const age = o.reducedMotion ? phase : ((cycles + phase) % 1 + 1) % 1;
+    const alpha = Math.pow(Math.sin(Math.PI * age), 2);
+    const y = 440 - 360 * age;
+    c.strokeStyle = o.color; c.lineWidth = 1.2 + random() * 2;
+    c.lineCap = "round"; c.globalAlpha = alpha * .8;
+    c.beginPath(); c.moveTo(x + drift * age, y);
+    c.lineTo(x + drift * age, y + (o.reducedMotion ? 2 : length)); c.stroke();
+  }
+  c.restore();
+}
+function frameAt(seconds, o = options()) {
+  o = validateOptions(o);
+  const frame = document.createElement("canvas");
+  frame.width = frame.height = o.size;
+  const fc = frame.getContext("2d"); fc.scale(o.size / SIZE, o.size / SIZE);
+  drawImpact(fc, seconds, o);
+  return frame;
+}
+function render() {
+  const o = options();
+  ctx.clearRect(0, 0, SIZE, SIZE);
+  drawImpact(ctx, time, o);
+  el("time").max = o.duration;
+  el("time").value = time;
+  el("timeValue").textContent = `${time.toFixed(3)} s`;
+  const metadata = sheetMetadata(o);
+  el("budget").textContent = `${metadata.width} × ${metadata.height} · ${metadata.fps.toFixed(2)}fps · ${(metadata.width * metadata.height * 4 / 1048576).toFixed(2)} MiB`;
+}
+function stop() { cancelAnimationFrame(raf); raf = 0; }
+function setTime(seconds) {
+  stop(); time = Math.max(0, Math.min(options().duration, Number(seconds) || 0)); render();
+}
+function play() {
+  const o = options();
+  stop(); time = 0; render();
+  const start = performance.now();
+  const tick = now => {
+    const elapsed = (now - start) / 1000;
+    time = o.effect === "embers" ? elapsed % o.duration : Math.min(o.duration, elapsed);
+    render();
+    raf = o.effect === "embers" || time < o.duration ? requestAnimationFrame(tick) : 0;
+  };
+  raf = requestAnimationFrame(tick);
+}
+function sheetMetadata(o = options()) {
+  o = validateOptions(o);
+  const columns = Math.ceil(Math.sqrt(o.frames)), fps = o.frames / o.duration;
+  return {
+    format: "game-vfx-sheet-v1", effect: EFFECTS[o.effect], width: columns * o.size,
+    height: Math.ceil(o.frames / columns) * o.size, fps, durationSeconds: o.duration,
+    loop: o.effect === "embers", blend: "source-over", sampling: "interval-midpoint",
+    pivotPixels: { x: o.size / 2, y: o.size / 2 }, options: o,
+    frames: Array.from({ length: o.frames }, (_, i) => ({
+      index: i, x: (i % columns) * o.size, y: Math.floor(i / columns) * o.size,
+      width: o.size, height: o.size, timeSeconds: i / fps,
+      sampleTimeSeconds: (i + 0.5) / fps, durationMs: 1000 / fps
+    }))
+  };
+}
+function makeSheet(o = options()) {
+  const metadata = sheetMetadata(o), sheet = document.createElement("canvas");
+  sheet.width = metadata.width; sheet.height = metadata.height;
+  const sc = sheet.getContext("2d");
+  for (const f of metadata.frames) {
+    // Render at the same local origin as the preview, then pack without rescaling.
+    sc.drawImage(frameAt(f.sampleTimeSeconds, o), f.x, f.y);
+  }
+  return { canvas: sheet, metadata };
+}
+function prefix(o) { return `${o.effect}-${o.size}px-${o.frames}f-${o.duration}s-${o.color.slice(1)}-seed${o.seed}${o.reducedMotion ? "-reduced" : ""}`; }
+function download(blob, name) {
+  const url = URL.createObjectURL(blob), link = document.createElement("a");
+  link.href = url; link.download = name; document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  el("status").textContent = name + translate(' 다운로드를 요청했습니다. 브라우저의 다운로드 목록을 확인하세요.');
+}
+function png(target, name) {
+  target.toBlob(blob => {
+    if (blob) download(blob, name);
+    else el("status").textContent = translate("PNG를 만들지 못했습니다.");
+  }, "image/png");
+}
+el("replay").addEventListener("click", () => safe(play));
+el("pause").addEventListener("click", stop);
+el("time").addEventListener("input", event => safe(() => setTime(event.target.value)));
+for (const id of ["color", "seed", "reduced", "effect", "size", "frames", "duration"]) el(id).addEventListener("input", () => safe(() => { stop(); time = Math.min(time, options().duration); render(); }));
+el("background").addEventListener("change", event => {
+  el("stage").style.background = event.target.value === "checker"
+    ? "repeating-conic-gradient(#e1e4e6 0% 25%, #fff 0% 50%) 0 0 / 24px 24px" : event.target.value;
+});
+el("frame").addEventListener("click", () => safe(() => {
+  const o = options(); png(frameAt(time, o), `${prefix(o)}-${Math.round(time * 1000)}ms.png`);
+}));
+el("sheet").addEventListener("click", () => safe(() => {
+  const o = options(); png(makeSheet(o).canvas, `${prefix(o)}-sheet.png`);
+}));
+el("metadata").addEventListener("click", () => safe(() => {
+  const o = options(); download(new Blob([JSON.stringify(sheetMetadata(o), null, 2) + "\n"], { type: "application/json" }), `${prefix(o)}-sheet.json`);
+}));
+document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+window.addEventListener("pagehide", stop);
+window.vfx = { drawImpact, frameAt, makeSheet, sheetMetadata, setTime, options };
+render();
+</script>
+</html>

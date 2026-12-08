@@ -1,6 +1,6 @@
 ---
 name: game-check
-description: 명령어 하나로 Godot 4 HD-2D 게임 전체를 검사한다 — 이 플러그인의 스킬 다섯 개(godot-hd2d 조명·포스트, game-ui-design, combat-impact, character-animation, game-polish)와 설치돼 있으면 kill-game-slop(AI 티·군더더기·잘못된 안내), bettermakegame(조작감·UI), game-vfx(이펙트)를 영역별 점검자로 돌리고, 영역 난이도를 자동 판단해 Haiku·Sonnet·Opus·Fable 서브에이전트에 나눠 맡기며, graphify 그래프와 ponytail 원칙으로 토큰을 아낀다. 기본은 보고만, --fix를 붙이면 확정 결함만 고친다. Use when 사용자가 "/game-check", "게임 전체 검사", "전체 점검", "한 번에 다 검사", "출시 전 점검", "퀄리티 검사 돌려줘"를 말할 때.
+description: 명령어 하나로 Godot 4 HD-2D 게임 전체를 검사한다 — 이 플러그인의 스킬 다섯 개(godot-hd2d 조명·포스트, game-ui-design, combat-impact, character-animation, game-polish)와 함께 담긴 kill-game-slop(AI 티·군더더기·잘못된 안내), bettermakegame(조작감·UI), game-vfx(이펙트)를 영역별 점검자로 돌리고, 영역 난이도를 자동 판단해 Haiku·Sonnet·Opus·Fable 서브에이전트에 나눠 맡기며, graphify 그래프와 ponytail 원칙으로 토큰을 아낀다. 기본은 보고만, --fix를 붙이면 확정 결함만 고친다. Use when 사용자가 "/game-check", "게임 전체 검사", "전체 점검", "한 번에 다 검사", "출시 전 점검", "퀄리티 검사 돌려줘"를 말할 때.
 ---
 
 # 게임 전체 검사 (한 번에)
