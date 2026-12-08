@@ -31,7 +31,7 @@ description: 명령어 하나로 Godot 4 HD-2D 게임 전체를 검사한다 —
 
 ## 3. 영역별 점검 — 난이도에 따라 모델 분배
 
-각 행은 서브에이전트 하나. **서로 독립이므로 한 메시지에서 동시에 띄운다.** 설치된 `route-t0`~`route-t4` 에이전트가 있으면 `subagent_type`으로 그것을 쓰고, 없으면 general-purpose에 Agent 도구의 `model` 값을 직접 지정한다. **T0이 가장 어렵고(Fable) T4가 가장 쉽다(Haiku).**
+각 행은 서브에이전트 하나. **서로 독립이므로 한 메시지에서 동시에 띄운다.** 이 플러그인에 든 `godot-hd2d:route-t0`~`route-t4` 에이전트(개인 설치본 `route-tN`이 있으면 그것도 같음)를 `subagent_type`으로 쓰고, 없으면 general-purpose에 Agent 도구의 `model` 값을 직접 지정한다. **T0이 가장 어렵고(Fable) T4가 가장 쉽다(Haiku).**
 
 | 영역 | 기본 난이도 → 모델 | 쓰는 스킬 | 보는 것 |
 |---|---|---|---|
