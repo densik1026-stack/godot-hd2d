@@ -9,6 +9,8 @@ Godot 4(Forward+)에서 HD-2D 씬(3D 월드 위 2D 픽셀 캐릭터, GridMap 레
 - **character-animation**: 이동·공격·스킬 모션. 예비동작과 실루엣 반전, 스미어 프레임, 프레임별 ms 타이밍, 걷기·아이들, 가속·감속, 입력 100ms, 캔슬 창, AnimatedSprite3D 구현
 - **game-polish**: 게임 전체 퀄리티와 그래픽 디테일. 정체성 먼저, 마감 5패스, 앰비언트 파티클, 흔들리는 풀, 움직임 예산, 월드 반응, 세트 드레싱, 픽셀 디테일, 페이싱
 
+1.6.0에서 **game-check**(`/godot-hd2d:game-check`)가 추가됐다: 명령어 하나로 위 스킬 전부와, 설치돼 있으면 kill-game-slop·bettermakegame·game-vfx까지 영역별로 돌려 전체를 검사한다. 영역 난이도를 판단해 Haiku(수집)·Sonnet(체크리스트)·Opus(원인 분석)·Fable(종합 판단)에 나눠 맡기고, graphify 그래프가 있으면 그것으로 읽어 토큰을 아낀다. 기본은 보고만, `--fix`로 확정 결함만 고친다.
+
 ## 설치 (Claude 데스크톱 앱 Code 탭 / Claude Code)
 
 메시지 입력창에 입력:
