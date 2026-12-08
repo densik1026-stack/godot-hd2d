@@ -24,6 +24,8 @@ Godot 4(Forward+)에서 HD-2D 씬(3D 월드 위 2D 픽셀 캐릭터, GridMap 레
 - **에이전트 5개** `godot-hd2d:route-t0`(Fable) · `route-t1`(Opus) · `route-t2`(Sonnet high) · `route-t3`(Sonnet medium) · `route-t4`(Haiku). T0이 가장 어렵다
 - **model-route** 스킬 — 작업을 T0~T4로 판정해 위 에이전트에 맡기고, 어려우면 ESCALATE로 한 단계 올린다. game-check도 이 에이전트를 쓴다
 
+1.10.0에서 **pixel-outline** 스킬이 추가됐다(Godot 4.7.2 창 모드 자체 테스트 40/40 통과): 건물·소품 픽셀 테두리. 깊이/노멀 후처리 외곽선과 볼록 모서리 하이라이트, selout 색 규칙(검은 선 대신 한 단계 어두운 색), 먼 바닥 가짜 선 제거(깊이 비례 임계값), 원근·직교 카메라, stencil로 건물만 켜기(캐릭터 무변경), Sprite3D 텍셀 외곽선. GPU 비용 약 +0.1~0.2ms(720p)
+
 ## 설치 (Claude 데스크톱 앱 Code 탭 / Claude Code)
 
 메시지 입력창에 입력:

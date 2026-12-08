@@ -1,6 +1,6 @@
 {
   "name": "godot-hd2d",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "description": "Godot 4에서 옥토패스풍 HD-2D 씬(Sprite3D 픽셀 캐릭터, GridMap 레벨, 그림자, Glow, DOF, 비네트, 갓레이)과 그래픽 마감(라이트 카드, 조명 레시피, 옥토패스식 포스트 스택), Compatibility 렌더러 대체 기법, UI/UX를 만드는 방법을 담은 스킬. 게임 UI/UX 디자인(game-ui-design), 전투 타격감(combat-impact), 캐릭터 애니메이션(character-animation), 게임 폴리싱·그래픽 디테일(game-polish), 전투 수치·치명타(combat-math), 성능 최적화(godot-performance) 스킬, 명령어 하나로 전체를 검사하는 game-check, 외부 MIT 스킬 kill-game-slop·bettermakegame·game-vfx, 난이도별 모델 분배(model-route 스킬 + route-t0~t4 에이전트) 포함",
   "keywords": [
     "godot",
