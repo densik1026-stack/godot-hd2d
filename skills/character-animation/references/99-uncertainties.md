@@ -12,3 +12,13 @@
 - 01 문서 1.4의 "스킬 모션 시작값"(예비 200~300ms, 정점 250~480ms 등)은 영상 타이밍 표에서 추린 추정이다.
 - 03 문서 전체와 `scripts/attack_anim.gd`는 Godot 4 API로 새로 쓴 것이고 실행하지 않았다. ACCEL, DECEL, 런지 거리, 잔상 간격은 추정값이다.
 - 턴제 JRPG 적용(명령 확정 즉시 예비동작, 연출 빨리 감기)은 추론이다.
+
+## 2026-12-10 웹 조사분 (04·05 문서)
+- 이 세션에서는 웹 페이지를 직접 열 수 없었다(WebFetch가 모든 호스트에서 차단, docs.godotengine.org 포함). B1~B8은 **검색 결과 요약만** 읽었다.
+- Godot: `callback_mode_method`(기본 DEFERRED = 0)와 `callback_mode_process`(기본 IDLE = 1, PHYSICS = 0)의 이름·기본값은 4.2 클래스 레퍼런스 요약으로 확인했다. DEFERRED가 정확히 언제 불리는지, `Animation.add_track`/`track_set_path`/`TYPE_METHOD`, `root_node` 기본값(".."), `frame` 트랙의 Discrete 모드, `AnimationPlayer.speed_scale`은 문서로 확인하지 못하고 기억으로 썼다.
+- AnimationTree(상태 머신, 블렌드)에서 메서드 트랙이 불리는 조건과 국소 히트스톱 방법은 조사하지 못했다. 스프라이트 시트 캐릭터는 AnimationPlayer만으로 충분하다고 보고 다루지 않았다.
+- 메서드 트랙 키가 시각 0, 마지막 프레임, 낮은 fps에서 건너뛰어지는지는 확인된 자료를 찾지 못했다.
+- 게임별 입력 버퍼 프레임 수는 Godot 포럼 글 하나의 목록이다(스매시 얼티밋 9프레임만 SmashWiki로 교차 확인). Celeste 코요테 5프레임은 Gamerant와 팬 위키 기준이고, 개발자 글에서 숫자는 확인하지 못했다.
+- SFV 발동 수치(3프레임, 4~8프레임)는 한 게임의 값이다.
+- 05 문서의 서브픽셀 그리는 법, 12원칙 표의 ⚠ 줄, "8방향 30장" 계산은 출처 밖이다. 옥토패스 트래블러 스프라이트의 실제 장수·크기는 찾지 못했다.
+- 04 문서의 코드(`take_buffered`, 코요테, `add_hit_key`)는 실행하지 않았다. 물리 프레임 2번 지속, 버퍼 130ms, 히트스톱 중 만료 정지는 추정이다.

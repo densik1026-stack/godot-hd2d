@@ -126,13 +126,16 @@ func pop_bgm(fade := 1.5) -> void:
 func play_jingle(jingle: AudioStream, then: AudioStream = null) -> void:
 	play_bgm(jingle, 0.1)
 	var p := _bgm[_cur]
-	p.finished.connect(func() -> void:
-		if p.stream != jingle:
-			return                                   # something else took this player before the jingle ended
-		if then:
-			play_bgm(then, 0.0)
-		else:
-			pop_bgm(0.5), CONNECT_ONE_SHOT)
+	p.finished.connect(_jingle_done.bind(p, jingle, then), CONNECT_ONE_SHOT)
+
+
+func _jingle_done(p: AudioStreamPlayer, jingle: AudioStream, then: AudioStream) -> void:
+	if p.stream != jingle or p != _bgm[_cur]:
+		return                                       # another track took over before the jingle ended
+	if then:
+		play_bgm(then, 0.0)
+	else:
+		pop_bgm(0.5)
 
 
 ## Switches the clip of a playing AudioStreamInteractive (transition rules live in the resource).
@@ -222,11 +225,11 @@ func save_settings() -> void:
 	cfg.save(SAVE_PATH)
 
 
-## The slider value is a user multiplier on top of the mix you authored: it scales the bus from its layout level?
-## No - it replaces the bus volume. Keep authored mix levels on the players/streams or on sub-buses, not on these buses.
+## set_volume replaces the bus volume, so do not author mix levels on these four buses:
+## balance with player/stream volume_db or sub-buses, and leave the buses at 0 dB for the player's sliders.
 func load_settings() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) != OK:
+	if cfg.load(SAVE_PATH) != OK or not cfg.has_section("volume"):
 		return
 	for bus in cfg.get_section_keys("volume"):
 		set_volume(bus, float(cfg.get_value("volume", bus, 1.0)))

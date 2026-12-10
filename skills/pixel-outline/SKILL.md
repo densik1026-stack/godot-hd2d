@@ -1,11 +1,11 @@
 ---
 name: pixel-outline
-description: Godot 4(Forward+) HD-2D 게임의 건물·소품 테두리를 다듬는다 — 깊이/노멀 후처리 외곽선(실루엣 + 내부 접힘선), 볼록 모서리 하이라이트, selout 색 규칙(검은 선 대신 접한 면보다 한 단계 어둡게, 조명 받는 쪽은 밝게), 먼 거리·비스듬한 바닥의 가짜 선과 지글거림 제거(평면 연장 + 깊이 비례 임계값), 선 두께 1px 고정과 해상도·스프라이트 텍셀 맞춤, 픽셀화(SubViewport) 있을 때/없을 때, 원근·직교 카메라, stencil로 오브젝트별 켜기/끄기, Sprite3D 캐릭터·파티클·UI·Glow·DOF와 충돌 피하기, Sprite3D 텍셀 단위 1px 외곽선, GPU 비용 측정, 강도 단계와 룩 판단. 작동하는 .gdshader·설정 스크립트·자체 테스트 포함. Use when 사용자가 "외곽선", "아웃라인", "테두리", "엣지 하이라이트", "모서리 강조", "selout", "픽셀 외곽선", "edge detection", "outline shader", "선이 지글거려", "바닥에 줄이 생겨", "캐릭터에도 선이 생겨", "선이 너무 굵어/얇아"를 말할 때. 3D 전체 픽셀화 자체는 godot-hd2d 06, 성능 측정 절차는 godot-performance와 함께 쓴다.
+description: Godot 4(Forward+) HD-2D 게임의 건물·소품 테두리를 다듬는다 — 깊이/노멀 후처리 외곽선(실루엣 + 내부 접힘선), 볼록 모서리 하이라이트, selout 색 규칙(검은 선 대신 접한 면보다 한 단계 어둡게, 조명 받는 쪽은 밝게), 먼 거리·비스듬한 바닥의 가짜 선과 지글거림 제거(평면 연장 + 깊이 비례 임계값), 선 두께 1px 고정과 해상도·스프라이트 텍셀 맞춤, 픽셀화(SubViewport) 있을 때/없을 때, 원근·직교 카메라, stencil로 오브젝트별 켜기/끄기, Sprite3D 캐릭터·파티클·UI·Glow·DOF와 충돌 피하기, Sprite3D 텍셀 단위 1px 외곽선, GPU 비용 측정, 강도 단계와 룩 판단, 캐릭터를 배경과 분리하는 순서(값 → 채도 → 선), 밤 장면의 밝은 림·상호작용 강조 외곽선, Godot 4.5~4.7 stencil·Glow 버전 메모. 작동하는 .gdshader·설정 스크립트·자체 테스트 포함. Use when 사용자가 "외곽선", "아웃라인", "테두리", "엣지 하이라이트", "모서리 강조", "selout", "픽셀 외곽선", "edge detection", "outline shader", "선이 지글거려", "바닥에 줄이 생겨", "캐릭터에도 선이 생겨", "선이 너무 굵어/얇아", "캐릭터가 배경에 묻혀", "밤에 외곽선이 안 보여", "림 라이트", "강조 외곽선", "엔진 올렸더니 선이 사라졌어"를 말할 때. 3D 전체 픽셀화 자체는 godot-hd2d 06, 성능 측정 절차는 godot-performance와 함께 쓴다.
 ---
 
 # 픽셀 외곽선 (Pixel Outline)
 
-> Verification: 2026-12-08 Godot 4.7.2 Forward+(RTX 2070)에서 `scripts/test_outline.gd` 실행 — 헤드리스 13/13 PASS, 창 모드 렌더 40/40 PASS(원근 FOV 30·직교·1/4 픽셀화 SubViewport 세 경우), 셰이더/스크립트 에러 0. 스크린샷 on/off·debug·masked·sprite 비교를 직접 열어 확인. 같은 테스트로 V1식 고정 임계값(0.25m)을 A/B 하면 먼 바닥이 100% 선으로 덮여 FAIL, 이 스킬 셰이더는 0%. Compositor(V2) 경로는 실행하지 않았다(⚠).
+> Verification: 2026-12-08 Godot 4.7.2 Forward+(RTX 2070)에서 `scripts/test_outline.gd` 실행 — 헤드리스 13/13 PASS, 창 모드 렌더 40/40 PASS(원근 FOV 30·직교·1/4 픽셀화 SubViewport 세 경우), 셰이더/스크립트 에러 0. 스크린샷 on/off·debug·masked·sprite 비교를 직접 열어 확인. 같은 테스트로 V1식 고정 임계값(0.25m)을 A/B 하면 먼 바닥이 100% 선으로 덮여 FAIL, 이 스킬 셰이더는 0%. Compositor(V2) 경로는 실행하지 않았다(⚠). 2026-12-10 보강(05 문서)은 Godot 없는 머신에서 써서 실행 검증 안 함, 글 자료는 검색 요약으로만 읽음.
 
 결과물: 건물·소품에만 1px(또는 스프라이트 텍셀 1개 폭) 선이 붙고, 선 색은 검정이 아니라 그 면 색의 한 단계 어두운 색이며, 해를 받는 볼록 모서리는 밝게 빛나고, 바닥·하늘·캐릭터에는 가짜 선이 없다.
 
@@ -55,6 +55,10 @@ description: Godot 4(Forward+) HD-2D 게임의 건물·소품 테두리를 다�
 | 노멀맵 바닥·돌벽에 잔선 가득 | 노멀 버퍼에 노멀맵이 들어감 | 그 재질은 `mark` 안 함, 또는 `crease_threshold`↑ |
 | masked인데 선이 하나도 없음 | ShaderMaterial은 `mark()`가 못 바꿈, 또는 4.4 이하 | 셰이더에 `stencil_mode write, compare_always, 1;` 추가 / 4.4 이하는 03 문서 3.5 |
 | 픽셀화 화면에서 선이 굵게 뭉개짐 | 선 폭 계산을 창 크기로 | SubViewport 안 카메라를 쓰면 `VIEWPORT_SIZE`가 저해상도라 자동 1텍셀(테스트 px4 PASS) |
+| 캐릭터가 배경에 묻힘 | 값·채도가 배경과 가까움. 선만으로는 안 고쳐짐 | 값 → 채도 → 선 순서 [05 문서 5.1](references/05-readability-versions.md) |
+| 밤·던전에서 캐릭터 외곽선이 안 보임 | 어두운 선이 어두운 배경에 묻힘 | `fixed_color`로 밝은 림 05 문서 5.2 |
+| `outline_sprite()` 뒤 캐릭터가 조명을 안 받고 밝게 뜸 | 텍셀 외곽선 셰이더가 unshaded | 아트에 선을 굽거나 `modulate`로 맞춤 05 문서 5.2 |
+| 엔진을 올린 뒤 masked 선이 사라지거나 하이라이트 블룸이 달라짐 | stencil은 experimental, 4.6에서 Glow 합성 순서 변경 | 테스트 재실행 05 문서 5.3 |
 | Mobile/Compatibility에서 셰이더 에러 | `hint_normal_roughness_texture`는 Forward+ 전용 | Forward+ 유지, 또는 깊이만으로 실루엣 [01 문서 1.6](references/01-post-outline.md) (06 문서 참고) |
 
 ## 파라미터 한눈에 (기본값 = strength 2)
@@ -83,6 +87,7 @@ description: Godot 4(Forward+) HD-2D 게임의 건물·소품 테두리를 다�
 - [02 selout 색 규칙과 하이라이트](references/02-selout-color.md)
 - [03 오브젝트별 켜기/끄기, Sprite3D·파티클·UI·Glow·DOF](references/03-masking-sprites.md)
 - [04 비용 측정과 룩 판단(강도 단계)](references/04-perf-look.md)
+- [05 캐릭터 가독성(배경 분리)과 Godot 4.5~4.7 버전 메모](references/05-readability-versions.md)
 - [99 확인 못 한 것](references/99-uncertainties.md)
 
 ## 하지 말 것
@@ -95,4 +100,17 @@ description: Godot 4(Forward+) HD-2D 게임의 건물·소품 테두리를 다�
 - [V1] "3D PixelArt Tutorial - Godot", Eduardo Schildt, https://www.youtube.com/watch?v=7wwE5FLZceY — Godot 4.4.1 화면, 자막(en-orig). 11:24 중 유용 약 8:45(2:10~10:55 셰이더), 픽셀화 부분(0:30~2:10)은 godot-hd2d 06과 겹쳐 참고만, 인트로·쇼케이스(0:00~0:30, 10:55~11:24) 건너뜀.
 - [V2] "Compositor- 3D Pixel Art Tutorial", Eduardo Schildt, https://www.youtube.com/watch?v=jCWyXKJdHCk — Godot 4.4, 자막. 5:20 중 유용 약 3:45(1:08~4:51), 인트로·후원 안내 건너뜀.
 - Lospec "Pixel Art Outlines" 1·2부(방법만), godotshaders "3D Pixel art outline & highlight"(Leo Peltola, 헤더 MIT), "…fix for long distance"(BuldiDev, CC0), "Post-Process Outline (Depth/Normal)"(eruhlinteractive, CC0), davidhol.land "3D pixel art rendering". timrolls/3D-Pixel-Art는 라이선스 파일이 없어 코드 참고 안 함.
+- 글 자료(2026-12-10, **WebSearch 요약으로만 읽음 — 이 세션에서 원문 페이지는 열리지 않았다**):
+  - [R1] pixel-editor.com "Pixel Art Outlines & Anti-Aliasing" https://www.pixel-editor.com/articles/pixel-art-outlines
+  - [R2] spritegen.io "How to Draw a Pixel Art Character" https://spritegen.io/guides/how-to-draw-a-pixel-art-character/
+  - [R3] spritefy "How to Make a Pixel Art Character" https://spritefy.com/blog/how-to-make-a-pixel-art-character
+  - [R4] the-pixel.art "Pixel Art Character Design" https://the-pixel.art/articles/pixel-art-character-design/
+  - [R5] sprite-ai.art "2D pixel art style guide" https://www.sprite-ai.art/blog/2d-pixel-art-style-guide
+  - [R6] godotengine/godot PR #80710 "Add stencil support to spatial materials" https://github.com/godotengine/godot/pull/80710
+  - [R7] godot-docs PR #11373(stencil 문서) https://github.com/godotengine/godot-docs/pull/11373/files
+  - [R8] Godot 문서 "Spatial shaders" https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/spatial_shader.html
+  - [R9] Godot 문서 "Standard Material 3D and ORM Material 3D" https://docs.godotengine.org/en/latest/tutorials/3d/standard_material_3d.html
+  - [R10] "Dev snapshot: Godot 4.6 dev 2" https://godotengine.org/article/dev-snapshot-godot-4-6-dev-2/
+  - [R11] "Maintenance release: Godot 4.6.1" https://godotengine.org/article/maintenance-release-godot-4-6-1/
+  - [R12] godotshaders "Fake stencil silhouette/outline" https://godotshaders.com/shader/fake-stencil-silhouette-outline-object-based-but-without-depth-test/
 - 셰이더 코드는 이 스킬에서 새로 작성. 깊이 비례 아이디어(CC0)와 Kody King three.js 픽셀 패스(MIT)의 한쪽 선택 아이디어를 주석으로 밝힘. V1 화면 코드는 레퍼런스에 방법 설명용으로만 인용.

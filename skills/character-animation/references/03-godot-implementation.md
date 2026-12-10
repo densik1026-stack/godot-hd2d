@@ -17,7 +17,7 @@
   ```gdscript
   AttackAnim.on_frame($Sprite, &"slash", 4, func(): impact.hit(target, 1.0))
   ```
-- AnimationPlayer로 시트를 돌린다면 Call Method 트랙에 `_on_hit()` 키를 접촉 프레임 위치에 둔다.
+- AnimationPlayer로 시트를 돌린다면 Call Method 트랙에 `_on_hit()` 키를 접촉 프레임 위치에 둔다. 설정·안 불릴 때·히트박스는 [04-buffer-hitbox-sync.md](04-buffer-hitbox-sync.md) 4.4
 - 히트스톱 중에는 `speed_scale`만 0으로 → 공격자와 피격자만 멈추는 국소 히트스톱(combat-impact 스킬 참고).
 
 ## 3.3 캔슬 창
@@ -34,6 +34,7 @@
           _start(buffered)
           buffered = &""
   ```
+- ❌ 위 코드는 버퍼에 만료가 없다. 실제로는 04 문서 4.1의 `take_buffered()`(130ms 만료, 쓰면 비움)로 바꾼다.
 - 02 문서 2.4: 입력→첫 반응 프레임은 100ms 이하. 예비 첫 프레임이 250ms여도 **누르는 즉시 그 프레임이 보이면** 반응은 즉시다.
 
 ## 3.4 발밑 기준 squash와 런지
