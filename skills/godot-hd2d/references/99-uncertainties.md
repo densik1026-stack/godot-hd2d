@@ -37,3 +37,15 @@
 - 영상이 아니라 Godot 4.7 공식 문서와 일반 관행으로 썼다. Compatibility에서 SSAO가 되는 것은 4.7 문서 기준이며, 낮은 버전에서는 다를 수 있다.
 - Compatibility의 깊이 NDC 변환식(`vec3(SCREEN_UV, depth) * 2.0 - 1.0`)은 공식 문서 Advanced post-processing의 기억에 따른 것으로, 이번에 페이지를 다시 확인하지 않았다.
 - tilt_shift_compat.gdshader, dialogue_box.gd는 새로 썼고 실행해 보지 않았다. 12.2의 창 스타일 값은 관행이며 특정 게임의 수치가 아니다.
+
+## 13, 14, 15 문서 (물, 날씨·주야, 정렬·버전 변경) — 2026-12-10
+- 실행 검증 없음(`which godot` 결과 없음). `water_hd2d.gdshader`, `day_night.gd`는 문법을 눈으로만 검토했다.
+- docs.godotengine.org, godotengine.org, forum.godotengine.org가 이 세션에서 막혀 있어, 같은 내용의 원본인 GitHub 저장소(godotengine/godot의 doc/classes XML, godotengine/godot-docs의 rst)를 읽었다. 릴리스 노트 페이지(4.4/4.5/4.6)는 읽지 못했고, 버전별 차이는 브랜치별 클래스 문서를 비교해 확인했다. 그래서 AgX가 4.4에서 "추가"됐다는 것은 4.4 문서에 있다는 것까지만 확인했고 4.3 문서와 대조하지는 않았다.
+- 물 셰이더: 굴절 배경을 EMISSION에 더할 때 StandardMaterial3D가 하듯 노출 보정(`EXPOSURE`)을 곱해야 하는지 확인하지 못했다(spatial shader 문서의 fragment 표에 `EXPOSURE`가 없어 넣지 않았다). CameraAttributes의 Exposure Multiplier를 1이 아닌 값으로 쓰면 비쳐 보이는 바닥의 밝기가 어긋날 수 있다.
+- 물 셰이더: `hint_depth_texture`만 읽는 머티리얼이 투명 패스로 가는지는 문서에 없다(`hint_screen_texture`는 명시돼 있고, 이 셰이더는 둘 다 쓴다). Compatibility에서 3D 셰이더의 깊이·화면 텍스처 읽기도 확인하지 못했다.
+- 13.2의 장면별 값, 14 문서의 파티클 수치(amount, 속도, 크기), 14.4의 프리셋 색은 전부 시작값이며 화면에서 맞춘 적이 없다.
+- Compatibility에서 파티클 서브 이미터와 `fog_mode` = Depth가 동작하는지 확인하지 못했다.
+- 15.1의 "투명 Sprite3D는 깊이를 쓰지 않아 DOF가 뒤 배경 깊이로 블러한다"는 투명 패스의 일반 동작에서 끌어낸 추론이고, Godot DOF 문서에서 직접 확인한 문장이 아니다.
+- 15.3 스텐실을 빌보드 쿼드 캐릭터에 쓰는 조합은 시도해 보지 않았다.
+- 실제 HD-2D 게임(옥토패스 2, 드래곤 퀘스트 3 HD-2D, 트라이앵글 스트래티지)의 아트 분석·개발자 인터뷰는 **읽지 못했다**. 검색으로 글 목록은 찾았으나(Unreal Engine 인터뷰, PlayStation Blog, Square Enix, Nintendo Everything) 해당 호스트가 모두 막혀 있었다. 이 주제로는 아무 내용도 추가하지 않았다. 14.4의 "프리셋 전환이 맞다"는 실제 게임의 구현을 근거로 한 것이 아니다.
+- YouTube 영상은 이번에 찾지도 인용하지도 않았다.

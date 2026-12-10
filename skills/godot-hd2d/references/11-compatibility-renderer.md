@@ -27,6 +27,8 @@ V1의 "Compatibility에서는 HD-2D가 동작하지 않는다"는 말은 V1 [t=0
 
 라이트 개수: Omni와 Spot은 **메시 하나당 기본 8개**까지 받는다. 큰 GridMap 메시에 횃불을 많이 달면 일부가 빠질 수 있다. 맵을 여러 메시로 나누거나 라이트를 줄인다.
 
+> ➕ 2026-12-10: 클래스 문서 원본 기준으로 Compatibility SSAO는 **4.6부터**다(Radius와 Intensity만 조절). 4.5 문서는 "Forward+ 전용"이라고 적혀 있다. 버전별 차이는 [15 문서](15-sorting-version-updates.md) 15.4.
+
 ## 11.2 빠진 기능 대체
 1. **DOF → 화면 틸트시프트**: [../scripts/tilt_shift_compat.gdshader](../scripts/tilt_shift_compat.gdshader)를 화면 전체 ColorRect에 건다. 화면 위아래 띠를 흐리므로 HD-2D의 미니어처 느낌이 난다. HUD보다 아래 CanvasLayer에 둔다(12 문서 12.3).
    - 깊이를 쓰는 틸트시프트(07 문서 7.2)를 쓸 경우 ⚠ Compatibility는 깊이 범위가 다르다. Forward+는 `vec3 ndc = vec3(SCREEN_UV * 2.0 - 1.0, depth)`, Compatibility는 `vec3 ndc = vec3(SCREEN_UV, depth) * 2.0 - 1.0`로 바꾼다(공식 문서 Advanced post-processing 참고).

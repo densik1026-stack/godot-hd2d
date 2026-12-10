@@ -30,7 +30,7 @@
 ## 3.3 로딩·스톨
 - `load()`/`preload` 동기 로딩은 그 프레임을 멈춘다. 큰 씬·맵은 **`ResourceLoader.load_threaded_request(path, type_hint, use_sub_threads, cache_mode)`** → 매 프레임 `ResourceLoader.load_threaded_get_status(path, progress_array)`로 진행률 → 끝나면 `load_threaded_get(path)`(안 끝났는데 부르면 `load()`처럼 막힌다. 문서). 상태 열거형 이름(`THREAD_LOAD_LOADED` 등)은 클래스 문서에서 쓰기 전에 확인 ⚠.
 - 자주 쓰는 작은 씬은 `preload`(컴파일 타임) 후 풀링. 큰 씬 `instantiate()` 자체가 스톨을 만들 수 있으니 로딩 화면 뒤에서 하거나 프레임 분산 ⚠(측정).
-- **셰이더/파이프라인 컴파일 스톨**(4.4+): 처음 보이는 순간 끊김. 대응(문서): 내보내기 프리셋의 **Shader Baker** 사용, 플레이 중 처음 생기는 이펙트는 **숨겨둔 인스턴스를 미리 두기**, 기능(MSAA 변경, VoxelGI 추가)은 로딩 화면 뒤에서 전환, Compatibility는 로딩 중 머티리얼·파티클을 한 프레임 이상 화면에 표시. `PIPELINE_COMPILATIONS_DRAW`가 플레이 중 오르면 사전 컴파일 누락.
+- **셰이더/파이프라인 컴파일 스톨**(4.4+): 처음 보이는 순간 끊김. 대응(문서): 내보내기 프리셋의 **Shader Baker** 사용, 플레이 중 처음 생기는 이펙트는 **숨겨둔 인스턴스를 미리 두기**, 기능(MSAA 변경, VoxelGI 추가)은 로딩 화면 뒤에서 전환, Compatibility는 로딩 중 머티리얼·파티클을 한 프레임 이상 화면에 표시. `PIPELINE_COMPILATIONS_DRAW`가 플레이 중 오르면 사전 컴파일 누락. 모니터 5종 읽는 법·대응 순서·`shader_warmup.gd`는 04 문서 4.2.
 
 ## 3.4 내보내기·빌드
 - 측정은 **릴리스 내보내기**(`--export-release <preset> <path>`)로 한 번 더. 디버그 템플릿/에디터 실행은 디버거·프로파일러 오버헤드가 있다 ⚠(문서에서 이 비교 문장을 찾지 못함, 일반 지식). `MEMORY_STATIC`은 디버그 빌드만 값이 있다(Performance 문서).

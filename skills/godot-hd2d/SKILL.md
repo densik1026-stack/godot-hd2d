@@ -1,6 +1,6 @@
 ---
 name: godot-hd2d
-description: Godot 4(Forward+)에서 옥토패스 트래블러풍 HD-2D 씬을 만든다 — 3D 월드 위 2D 픽셀 캐릭터(Sprite3D, 8방향, 카메라 기준 이동), GridMap 블록 레벨, Y-빌보드 소품, 그림자, WorldEnvironment(Filmic/ACES·SSAO·SSIL·SDFGI·SSR·Glow), 틸트시프트 DOF, 비네트, 갓레이, 볼류메트릭 포그, 떨림(지터) 제거·squash/stretch·화면 흔들림 같은 모션 개선, 3D 픽셀화(SubViewport + 외곽선 셰이더), 그래픽 마감(가짜 라이트 카드, 스프라이트 그림자 프록시, 데칼, Emission+라이트 쌍, 전경 가림 마스크, 흔들리는 풀, 맵별 환경 프로파일, 주간·야간·던전 조명 레시피), Compatibility 렌더러 대체 기법, UI/UX(픽셀 폰트, 정수 스케일, 테마, 대화창, 패드 포커스, 데미지 숫자), SNES 맵 HD-2D 리메이크 흐름. Use when 사용자가 "HD-2D", "옥토패스 스타일", "Godot에서 2D 스프라이트를 3D에", "픽셀아트 3D 씬", "Godot 블룸/DOF/갓레이", "캐릭터 떨림/지터", "손맛/game feel", "그래픽 퀄리티 올리기", "3D 픽셀아트", "SNES 게임 HD-2D 리메이크", "마감", "디테일 부족", "장면이 평평함", "야간 조명", "던전 조명", "Compatibility 렌더러", "UI", "대화창", "메뉴"를 말할 때.
+description: Godot 4(Forward+)에서 옥토패스 트래블러풍 HD-2D 씬을 만든다 — 3D 월드 위 2D 픽셀 캐릭터(Sprite3D, 8방향, 카메라 기준 이동), GridMap 블록 레벨, Y-빌보드 소품, 그림자, WorldEnvironment(Filmic/ACES·SSAO·SSIL·SDFGI·SSR·Glow), 틸트시프트 DOF, 비네트, 갓레이, 볼류메트릭 포그, 떨림(지터) 제거·squash/stretch·화면 흔들림 같은 모션 개선, 3D 픽셀화(SubViewport + 외곽선 셰이더), 그래픽 마감(가짜 라이트 카드, 스프라이트 그림자 프록시, 데칼, Emission+라이트 쌍, 전경 가림 마스크, 흔들리는 풀, 맵별 환경 프로파일, 주간·야간·던전 조명 레시피), Compatibility 렌더러 대체 기법, UI/UX(픽셀 폰트, 정수 스케일, 테마, 대화창, 패드 포커스, 데미지 숫자), 물 셰이더(깊이 기반 거품·굴절·반짝임), 날씨(비·눈·안개 GPUParticles3D), 주야 전환, Sprite3D 투명 정렬(alpha_cut, render_priority, sorting_offset), Godot 4.4~4.6 렌더링 변경(AgX 톤매퍼, Glow 기본값, 스텐실, Compositor), SNES 맵 HD-2D 리메이크 흐름. Use when 사용자가 "HD-2D", "옥토패스 스타일", "Godot에서 2D 스프라이트를 3D에", "픽셀아트 3D 씬", "Godot 블룸/DOF/갓레이", "캐릭터 떨림/지터", "손맛/game feel", "그래픽 퀄리티 올리기", "3D 픽셀아트", "SNES 게임 HD-2D 리메이크", "마감", "디테일 부족", "장면이 평평함", "야간 조명", "던전 조명", "Compatibility 렌더러", "UI", "대화창", "메뉴", "물/강/바다/호수", "거품", "비/눈/안개/날씨", "낮밤/주야/시간대", "스프라이트가 겹쳐서 깜빡임/순서가 틀림", "스프라이트가 흐리게 나옴", "AgX", "Godot 버전 올렸더니 Glow가 달라짐"을 말할 때.
 ---
 
 # Godot 4에서 HD-2D 씬 만들기
@@ -37,6 +37,9 @@ HD-2D 룩을 이루는 요소: 1 Pixel Art Player, 2 3D World, 3 Lighting and Sh
 | 마감 점검 | 전체 체크리스트 | 07 문서 7.8 |
 | (Compatibility) | 저사양·웹 렌더러에서 빠진 기능 대체 | [references/11-compatibility-renderer.md](references/11-compatibility-renderer.md) |
 | 11 | UI/UX: 해상도, 픽셀 폰트, 테마, 대화창, 패드 조작, 월드 위 UI | [references/12-ui-ux.md](references/12-ui-ux.md) |
+| (물) | 강·호수·바다: 깊이 색, 물가 거품, 굴절, 반짝임 | [references/13-water.md](references/13-water.md) + [scripts/water_hd2d.gdshader](scripts/water_hd2d.gdshader) |
+| (날씨·시간) | 비·눈·안개 파티클과 조명 반응, 주야 프리셋 전환 | [references/14-weather-daynight.md](references/14-weather-daynight.md) + [scripts/day_night.gd](scripts/day_night.gd) |
+| **먼저 확인** | Sprite3D 정렬(Alpha Cut = Discard), Godot 4.4~4.6에서 바뀐 기본값 | [references/15-sorting-version-updates.md](references/15-sorting-version-updates.md) |
 
 | 상황 | 볼 곳 |
 |---|---|
@@ -60,6 +63,13 @@ HD-2D 룩을 이루는 요소: 1 Pixel Art Player, 2 3D World, 3 Lighting and Sh
 | UI 글씨가 흐리거나 픽셀이 들쭉날쭉 | 12 문서 12.1 |
 | 비네트·틸트시프트가 UI를 덮음 | 12 문서 12.3 |
 | 패드로 메뉴 조작이 안 됨 | 12 문서 12.5 |
+| 스프라이트끼리 순서가 틀리거나 깜빡임, 캐릭터가 DOF에 흐려짐 | 15 문서 15.1 (Alpha Cut = Discard) |
+| 후처리 쿼드를 켜면 파티클·스프라이트가 사라짐 | 15 문서 15.2 |
+| 물이 파란 판처럼 보임 / 물속 캐릭터가 사라짐 | 13 문서 13.1, 13.3 |
+| 비가 지붕을 뚫음 / 비가 통째로 사라짐 | 14 문서 14.1 (collision_mode, visibility_aabb) |
+| 밤이 "어두운 낮"처럼 보임, 낮밤 전환이 튐 | 14 문서 14.4 |
+| Godot 4.6+에서 Glow·포그가 영상 수치와 다르게 나옴 | 15 문서 15.4 |
+| Filmic / ACES / AgX 중 무엇을 쓸지 | 15 문서 15.4 톤매퍼 고르기 |
 
 ## 1. 프로젝트 준비
 
@@ -83,8 +93,9 @@ HD-2D 룩을 이루는 요소: 1 Pixel Art Player, 2 3D World, 3 Lighting and Sh
 **레벨** — BoxMesh + StaticBody3D 베이스 씬 → 블록마다 Inherited Scene → Scene → Export As → MeshLibrary → GridMap으로 칠하기(Shift 드래그 선택, Ctrl+F 채우기) V1 [t=0:05:58]–[t=0:07:27]
 
 **소품** — Sprite3D: Billboard **Y-Billboard**, Shaded On, Alpha Cut **Opaque Pre-Pass**(그림자 드리우기), Texture Filter Nearest V1 [t=0:08:12]–[t=0:08:20]
+➕ 반투명 픽셀이 없는 픽셀아트는 캐릭터·소품 모두 Alpha Cut **Discard**가 더 낫다. 기본값(Disabled)은 투명 패스라 정렬·DOF·물 굴절이 깨진다 → 15 문서 15.1
 
-**조명/환경** (값은 화면 그대로)
+**조명/환경** (값은 화면 그대로. Godot 4.1 기준이라 4.6+에서는 Glow 기본값이 다르다 → 15 문서 15.4)
 | 항목 | 설정 |
 |---|---|
 | DirectionalLight3D | Shadow Enabled, Opacity 0.72, Blur 3.667, PSSM 4 Splits **Split 1 = 0**(블록형 픽셀 그림자), Blend Splits On V1 [t=0:09:10]–[t=0:09:25] |
@@ -126,4 +137,5 @@ HD-2D 룩을 이루는 요소: 1 Pixel Art Player, 2 3D World, 3 Lighting and Sh
 - 07 문서: godotshaders.com, Godot 포럼, 공식 문서(링크는 문서 안에)
 - 11, 12 문서: Godot 4.7 공식 문서(렌더러 비교표, 해상도, 폰트, 포커스, Label, Camera3D)와 일반 게임 UI 관행. 영상 출처 없음
 - 05 문서: Godot 공식 문서, Godot 포럼, Unreal Engine 개발자 인터뷰(링크는 문서 안에)
+- 13, 14, 15 문서(2026-12-10): 영상 출처 없음. Godot 저장소의 문서 원본을 읽었다 — raw.githubusercontent.com/godotengine/godot의 doc/classes/*.xml(Environment 4.4/4.5/4.6/master, BaseMaterial3D 4.4/4.5/master, SpriteBase3D, VisualInstance3D, Material, GPUParticles3D, ParticleProcessMaterial, GPUParticlesCollisionHeightField3D, Light3D, ProceduralSkyMaterial)과 godotengine/godot-docs의 rst(3d_rendering_limitations, screen-reading_shaders, advanced_postprocessing, spatial_shader, environment_and_post_processing, volumetric_fog, particles/collision, particles/subemitters, compositor, upgrading_to_godot_4.4/4.5/4.6). 문서별 링크는 각 문서 끝 "근거" 절. water_hd2d.gdshader와 day_night.gd는 새로 썼고 실행하지 않았다
 - 확인 못 한 것: [references/99-uncertainties.md](references/99-uncertainties.md)

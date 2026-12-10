@@ -31,6 +31,7 @@
 - ⚠ 최근 개발 버전에서 SpotLight3D Projector에 아티팩트가 생긴다는 보고가 있다. ([포럼](https://forum.godotengine.org/t/projector-texture-gets-funky-and-broken-cant-use-it-on-a-spotlight/145226))
 
 ## 7.5 물
+- ➕ 바로 쓸 수 있는 자체 셰이더(깊이 색, 물가 거품, 굴절, 반짝임, reverse-Z 대응)와 값 표, 흔한 실수는 [13 문서](13-water.md).
 - [Pixel Art Water Shader](https://godotshaders.com/shader/pixel-art-water-shader/) (MIT, Godot 4.x): 정점 물결, 두 가지 조명 모드(사실적/평면), 마스크로 그리는 거품.
 - 텍스처 없이 2D로 처리하려면: [Pixel Water](https://store.godotengine.org/asset/fcidade/pixel-water-godot-shader/) (캔버스 셰이더, 모든 렌더러).
 - ⚠ 4.3 이전 셰이더의 물가 거품(깊이 기반)은 reverse-Z 변경 때문에 깨진다. 셰이더 페이지 댓글의 수정법을 적용한다.

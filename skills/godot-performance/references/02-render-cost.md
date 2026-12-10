@@ -35,7 +35,7 @@
 | SSR | `ssr_max_steps` 낮추기(문서: 높을수록 느림), `rendering/environment/screen_space_reflection/half_size` | 물·바닥 반사 쓸 때만 켠다 |
 | 볼류메트릭 포그 | `volumetric_fog_enabled`, `rendering/environment/volumetric_fog/volume_size`·`volume_depth`(기본 64), `use_filter`; 문서: `volumetric_fog_ambient_inject`>0은 약간의 비용 | 갓레이 대용 카드·파티클(godot-hd2d 11.2)로 대체 가능 |
 | Glow | `glow_enabled`. 비용은 보통 작은 편 ⚠(미측정) | HD-2D 룩의 핵심, 끄지 않고 마지막에 |
-| 해상도 스케일 | `Viewport.scaling_3d_mode`(0 Bilinear, 1 FSR, 2 FSR2, 5 Nearest — Nearest는 4.7 문서에서 확인, 4.4~4.6은 ⚠ 확인 필요), `scaling_3d_scale`, `rendering/scaling_3d/scale` | 3D만 줄고 UI는 그대로. 픽셀 룩이면 Nearest 모드를 검토 ⚠(미측정) |
+| 해상도 스케일 | `Viewport.scaling_3d_mode`(0 Bilinear, 1 FSR, 2 FSR2, 5 Nearest — Nearest는 **4.7 신기능**, 4.4~4.6에서는 쓰지 않는다 → 04 문서 4.1), `scaling_3d_scale`, `rendering/scaling_3d/scale` | 3D만 줄고 UI는 그대로. 픽셀 룩이면 Nearest 모드를 검토 ⚠(미측정) |
 | MSAA | `Viewport.msaa_3d`(0 끔, 1=2x, 2=4x) | Forward+/Mobile. 픽셀 스프라이트엔 영향 적음 |
 
 라이트 상한(문서): Forward+ 클러스터 요소 기본 512(`rendering/limits/cluster_builder/max_clustered_elements`), 방향광 최대 8, 그림자 방향광이 늘면 아틀라스 해상도가 쪼개진다. Compatibility는 메시당 Omni 8+Spot 8.
@@ -54,7 +54,7 @@
 | `fixed_fps` | 기본 30. 시뮬레이션이 아니라 표시 프레임이 고정(문서). 낮추면 GPU 비용↓ | `interpolate`(기본 true)가 부드럽게 보정 |
 | 충돌(GPUParticlesCollision3D) | SDF/Heightfield/Box/Sphere 순으로 비싸다 ⚠(일반 지식, 미측정) | 꼭 필요한 곳(물·바닥)에만, 큰 SDF는 베이크 해상도 주의 |
 | `trail_enabled`, `draw_order`(Depth Sort) | 트레일·깊이 정렬은 추가 비용 | 필요 없으면 Index/Lifetime |
-| CPUParticles3D | 수십 개 이하의 저사양/호환 렌더러/웹 대체. 입자가 적고 GPU 코드 경로가 무거운 곳엔 충분 ⚠(일반 지식) | 수천 개는 GPUParticles |
+| CPUParticles3D | Compatibility·웹·저가 모바일의 입자 수십 개짜리 이펙트용. Forward+ 데스크톱에서는 바꾸지 않는다 → 04 문서 4.5 | 트레일·서브이미터·터뷸런스·SDF 충돌이 없다 |
 
 ## 2.6 Compatibility 렌더러
 SSIL/SDFGI/볼류메트릭 포그/카메라 DOF/Decal/SSR/FXAA·TAA가 없다(godot-hd2d 11.1). 이 기능들을 끄는 비용 절감은 이미 자동이고, 메시당 라이트 상한(Omni 8+Spot 8)과 그림자 라이트 수가 병목이 되기 쉽다. 쉐이더 컴파일 사전 워밍(문서: 로딩 중 한 프레임 이상 화면에 표시)이 특히 중요하다. 대체 기법 상세는 `../../godot-hd2d/references/11-compatibility-renderer.md`.

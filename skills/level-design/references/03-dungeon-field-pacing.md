@@ -35,6 +35,7 @@
 - 방식: 초기 DQ는 걸음마다 독립 확률, 이후 작품은 걸음 수 기반, 지형마다 위험도(사막 > 풀밭) [L9]. 독립 확률은 연속 조우가 나온다 → **거리 예산 방식**을 쓴다:
 ```gdscript
 # ⚠ 직접 작성, 실행 검증 안 함. 플레이어 스크립트에서 이동한 만큼 호출
+signal encounter_triggered
 var _budget := 0.0
 @export var avg_distance := 60.0   # m. 이동 속도 5m/s면 평균 12초
 func reset_budget() -> void:
