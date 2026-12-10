@@ -75,7 +75,7 @@ if Battle.hit_shield(enemy.shield, weak, skill.hits):                # 방금 �
 - **양자화 함정**: scale이 작으면 ceil이 속도 차를 뭉갠다. scale 100·rank 3에서 속도 200 → 2틱, 100 → 3틱(2배가 아니라 1.5배). FFX도 민첩 170에서 틱 속도가 바닥나 그 이상은 무의미. 기본 scale 1000(속도 100 → 30틱)을 쓰고, 설계 속도 범위의 양 끝에서 delay 표를 뽑아 본다.
 - **속도는 가장 비싼 스탯**: 행동 2배 = 피해·회복·버프·아이템 전부 2배. 대책 중 하나: (a) 파티 내 최고/최저 속도 비를 1.5~2 이하로 ⚠, (b) `speed` 대신 `sqrt(speed)`를 넣어 압축, (c) 장비 스탯 예산에서 속도 단가를 높게(05 문서 5.5).
 - 헤이스트 0.5는 "행동 2배"라 너무 강하다. 0.67~0.75(행동 +33~50%)부터 시작 ⚠.
-- 동률 규칙을 코드에 고정: `(counter 오름, speed 내림, id 오름)`. `Array.sort_custom`은 안정 정렬이 아니므로 ⚠ 비교 함수가 동률을 남기면 순서가 실행마다 달라질 수 있다 — id까지 비교한다.
+- 동률 규칙을 코드에 고정: `(counter 오름, speed 내림, id 오름)`. `Array.sort_custom`은 안정 정렬이 아니므로(Array.xml 확인) 비교 함수가 동률을 남기면 순서가 실행마다 달라질 수 있다 — id까지 비교한다.
 - 미리보기는 **복사본**으로(`ctb_preview`가 `duplicate(true)`). 실제 카운터·RNG를 건드리면 UI를 여는 것만으로 전투가 바뀐다. 행동 선택 중엔 "이 행동을 고르면 순서가 이렇게 바뀜"을 rank를 바꿔 다시 미리보기.
 
 ```gdscript
@@ -94,3 +94,4 @@ turn_bar.show_order(Battle.ctb_preview(actors, 8))    # 턴 순서 바
 - CotC 배율·회복 후 선행동: https://meowdb.com/db/octopath-traveler-cotc/damage-mechanics-explained
 - 브레이크 = 턴 상실: https://en.wikipedia.org/wiki/Octopath_Traveler , https://www.destructoid.com/break-and-boost-system-guide-octopath-traveler-2/
 - FFX CTB: https://grayfox96.github.io/FFX-Info/game-mechanics/ctb , https://gamefaqs.gamespot.com/ps2/197344-final-fantasy-x/faqs/31381 , https://gamefaqs.gamespot.com/boards/197344-final-fantasy-x/55473331
+- `sort_custom` 비안정 정렬(직접 읽음): https://github.com/godotengine/godot/blob/master/doc/classes/Array.xml

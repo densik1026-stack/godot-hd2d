@@ -1,6 +1,6 @@
 # 04. 버전별 변화(4.4~4.7), 셰이더 끊김 대책, 3D 물리 보간, Jolt, 파티클 선택
 
-> 2026-12-10 추가. 이 세션에서는 docs.godotengine.org·godotengine.org를 **열 수 없어** WebSearch 결과 요약으로만 확인했다(문서 끝 Source). 요약에 없던 프로퍼티 키·기억 기반 내용은 ⚠ + [99](99-uncertainties.md). 프로젝트에 적용하기 전에 에디터의 설정 이름과 대조한다. 실측 수치 없음.
+> 2026-12-10 추가. 4.2~4.6절의 API·설정 이름은 GitHub의 godot-docs `.rst`와 godot `doc/classes/*.xml`(master)을 읽어 대조했다. 4.1의 릴리스별 변화는 godotengine.org를 열 수 없어 WebSearch 요약 기반이다. 남은 ⚠는 [99](99-uncertainties.md). 실측 수치 없음(Godot 실행 안 함).
 
 ## 4.1 버전별 성능 관련 변화 — 프로젝트의 Godot 버전부터 확인한다
 
@@ -19,20 +19,24 @@
 
 1. **셰이더 문제인지 먼저 확인.** 모니터 5개(디버거 Monitors 탭, 또는 `scripts/shader_warmup.gd`의 `snapshot()`):
 
-| `Performance.PIPELINE_COMPILATIONS_*` | 언제 | 판단 |
+| `Performance.PIPELINE_COMPILATIONS_*` | 언제 (문서) | 판단 |
 |---|---|---|
-| `_CANVAS` | 2D 캔버스 렌더러가 유발 | UI·2D 이펙트 첫 등장 |
-| `_MESH` | 메시 로딩 시 | 정상. **로딩 화면 뒤에서** 일어나게만 한다 |
-| `_SURFACE` | 서피스가 캐시될 때 ⚠(정확한 시점 미확인) | 플레이 중 오르면 끊김 가능 → 그 리소스를 로딩 때 미리 올린다 |
-| `_DRAW` | 그리는 순간 | **끊김의 직접 원인.** Ubershader에서는 일어나면 안 됨(문서: 보이면 버그 리포트) |
-| `_SPECIALIZATION` | 백그라운드 최적화 컴파일 | 끊김 아님. 무시 |
+| `_CANVAS` | 2D 노드가 그려질 때. **2D는 사전 컴파일이 없다** | UI·2D 이펙트는 첫 등장 때 끊길 수 있음 → 로딩 화면에서 한 번 그린다 |
+| `_MESH` | 3D 메시가 로드될 때 | 플레이 중 메시를 로드하면 끊김. 로딩 화면 뒤 또는 **스레드 로딩**(03 문서 3.3)으로 |
+| `_SURFACE` | 3D 오브젝트가 씬 트리에 처음 추가될 때(렌더 전 서피스 캐시 구축) | 추가된 **첫 프레임만** 끊김. 로딩 화면 직후면 무해, 플레이 중 스폰이면 3번 |
+| `_DRAW` | 사전 컴파일이 없어 그리는 순간 컴파일 | **4.4 이전과 같은 끊김.** 나오면 안 되는 값(문서: 버그 리포트 요청) |
+| `_SPECIALIZATION` | 백그라운드 최적화 컴파일 | 끊김 아님. 한 프레임에 많으면 프레임률만 잠깐 낮아짐 |
 
    끊기는 순간 이 값들이 안 오르면 셰이더가 아니다 → 동기 `load()`·`instantiate()`(03 문서 3.3)를 본다. V-Sync/VRR 조정은 이런 큰 스톨에 효과 없다(문서).
-2. **Forward+/Mobile**: 리소스를 게임 시작이 아니라 **씬 로딩 중에 로드**하면(스레드 로딩 포함) 사전 컴파일이 로딩 화면 뒤에서 끝난다. 플레이 중 처음 `load()`되는 이펙트·적이 남은 원인 1순위 → `preload`하거나 로딩 단계의 목록에 넣는다. 코드로 만드는 머티리얼(`ShaderMaterial.new()` + 런타임 셰이더 교체)도 로딩 때 만든다.
-3. 그래도 `_SURFACE`/`_DRAW`가 플레이 중 오르는 이펙트는 **숨겨둔 인스턴스를 씬에 미리 두거나**(03 문서 3.3), `shader_warmup.gd`의 `warm()`으로 로딩 화면 뒤에서 몇 프레임 보여 준다.
-4. **렌더 기능을 플레이 중에 켜지 않는다**: MSAA 변경, 새 GI 종류(VoxelGI 등) 추가 같은 전환은 파이프라인을 다시 만든다 → 설정 메뉴·로딩 화면에서만. 품질 티어(`quality_tiers.gd`)도 플레이 중이 아니라 메뉴에서 적용.
-5. **Shader Baker**(4.5+, 내보내기 프리셋 옵션): 내보낼 때 씬·리소스의 셰이더를 대상 드라이버 형식으로 미리 컴파일. **로딩 시간** 대책이며 사전 컴파일을 **보완**(대체 아님). 효과는 D3D12·Metal에서 가장 큼. `--headless` 내보내기에서는 **동작 안 함**(GPU 필요) → CI가 헤드리스 export면 베이크가 빠진 빌드가 나온다. 릴리스 빌드는 GPU 있는 머신에서 내보내거나, 빠졌음을 알고 측정한다.
-6. **Compatibility 렌더러**: Ubershader 없음(OpenGL 한계). 레벨 로딩 때 모든 메시·이펙트를 카메라 앞에 **최소 1프레임** 그린다, 불투명 2D UI 뒤에서. `warm()`이 이 용도 — 파티클은 `emitting`을 켜야 컴파일된다(스크립트가 처리).
+2. **플레이 중 처음 로드·스폰되는 것을 없앤다**: 이펙트·적 씬은 로딩 단계에서 로드(`preload` 또는 `load_threaded_request`).
+3. **숨겨둔 인스턴스**(문서의 권장 해법, Forward+/Mobile): 씬이 **한 번이라도 인스턴스화**되면 보이지 않거나 카메라 밖이어도 파이프라인이 사전 컴파일된다. 플레이 중 동적으로 생기는 이펙트는 숨긴 복사본(`visible = false`)을 항상 존재하는 노드(플레이어 등)에 붙여 둔다. 복사본의 스크립트는 꺼 둔다(소리·로직이 돌지 않게).
+4. **사전 컴파일이 못 잡는 것**(문서):
+   - 렌더 기능은 "처음 만났을 때"부터 추적된다. **플레이 중 기능을 바꾸면 즉시 끊김** → MSAA 등은 설정 메뉴·로딩에서만. 품질 티어(`quality_tiers.gd`)도 플레이 중 적용 금지.
+   - **뷰포트마다 MSAA 수준이 다르면 끊김**(한 번에 한 수준만 추적). HD-2D의 SubViewport(godot-hd2d 06)와 메인 뷰포트의 `msaa_3d`를 맞춘다.
+   - VoxelGI·ReflectionProbe는 노드가 씬에 놓일 때 감지된다 → 쓰는 게임이면 대부분의 에셋을 로드하기 **전에** 그 노드가 든 단순한 씬을 한 번 렌더(화면 밖이어도 됨).
+   - `material_override` 같은 노드 쪽 수정자는 메시 로드 단계에서 컴파일하지 못한다 → 피격 플래시용 override 머티리얼을 쓰는 액터는 3번의 숨긴 인스턴스에 **override가 걸린 상태로** 넣는다.
+5. **Shader Baker**(4.5+): Export 대화상자의 프리셋별 **Shader Baker > Enabled**. 첫 실행 **로딩 시간** 대책이며 끊김을 고치지는 않는다(중간 형식까지만 굽고 사전 컴파일을 대체하지 않음). 효과는 초기 컴파일이 느린 **D3D12·Metal**에서 가장 큼. 구울 수 있는 드라이버는 호스트 OS에 달림(Windows: Vulkan+D3D12, macOS: Vulkan+Metal, Linux·Android: Vulkan만). **미지원: Compatibility, 웹, `--headless` 내보내기**(GPU 접근 불가) → CI가 헤드리스 export면 베이크 없는 빌드가 나온다. 내보내기 시간이 늘고 PCK가 몇 MB 커진다.
+6. **Compatibility 렌더러**: 사전 컴파일 없음 → 문서의 "레거시 방식": 레벨 로딩 중 머티리얼·셰이더·파티클을 **뷰 프러스텀 안에 최소 1프레임** 표시(불투명 로딩 UI 뒤). `shader_warmup.gd`의 `warm()`이 이 용도 — 파티클은 `emitting`을 켠다.
 
 ```gdscript
 var warmup := preload("res://shader_warmup.gd").new()
@@ -41,7 +45,7 @@ var cam := get_viewport().get_camera_3d()
 var report: Dictionary = await warmup.warm(FX_SCENES, cam.global_position - cam.global_basis.z * 5.0)
 # 플레이 구간: var a := warmup.snapshot() ... warmup.delta(a, warmup.snapshot()) 의 "draw"/"surface"가 0이어야 통과
 ```
-⚠ `shader_warmup.gd`는 Godot에서 실행해 보지 않았다(gdparse 구문 검사만). 모니터가 누적값이라고 가정한다.
+Forward+/Mobile에서는 3번(숨긴 인스턴스)만으로 충분하고 `warm()`은 측정·Compatibility용이다. ⚠ `shader_warmup.gd`는 Godot에서 실행해 보지 않았다(gdparse 구문 검사만). 모니터가 누적값이라고 가정한다(Performance.xml은 집계 구간을 명시하지 않음).
 
 ## 4.3 3D 물리 보간 (4.4+)
 
@@ -51,8 +55,8 @@ var report: Dictionary = await warmup.warm(FX_SCENES, cam.global_position - cam.
 2. 움직임·게임 로직을 `_process`가 아니라 **`_physics_process`** 에서. `_process`에서 transform을 바꾸는 노드가 보간 대상이면 오히려 떨린다.
 3. 순간이동·스폰·풀에서 꺼낼 때: **transform을 먼저 넣고** `reset_physics_interpolation()`. 안 하면 이전 위치에서 새 위치로 한 틱 동안 미끄러지는 줄무늬가 보인다. 오브젝트 풀(03 문서 3.1)을 쓰면 **꺼낼 때마다** 필요.
 4. 검사: 물리 틱을 잠깐 **10 TPS**로 낮추면 보간이 빠진 노드가 뚝뚝 끊겨 바로 보인다(문서 권장). 끝나면 60으로 복구.
-5. 카메라는 문서가 "직접 보간이 필요할 수 있는 예"로 든다. 패턴 ⚠: 카메라의 `physics_interpolation_mode`를 Off로 두고 `_process`에서 `target.get_global_transform_interpolated()`를 따라간다. Tween·AnimationPlayer로 `_process` 주기에 움직이는 노드(카메라 셰이크, UI 3D 장식)도 Off.
-6. ⚠ `physics/common/physics_jitter_fix`는 보간 사용 시 0으로 두라는 안내를 기억하지만 이번에 확인하지 못했다.
+5. **카메라는 수동 보간이 권장**(문서): `set_physics_interpolation_mode(Node.PHYSICS_INTERPOLATION_MODE_OFF)`(인스펙터에서도 가능)로 끄고, `_process`에서 `target.get_global_transform_interpolated()`를 따라간다. 이 함수는 카메라 같은 특수한 경우에 **한두 번만** 쓴다(문서). `_process` 주기로 움직이는 다른 노드(카메라 셰이크 등)도 Off ⚠(추론).
+6. MultiMesh는 인스턴스별: 순간이동 시 `MultiMesh.reset_instance_physics_interpolation(i)`, 일괄 갱신은 `set_buffer_interpolated`, 품질은 `physics_interpolation_quality`(Fast는 뒤틀림 가능).
 
 효과 확인은 숫자가 아니라 눈이다: 같은 벤치 경로를 144Hz(또는 `--max-fps 144`)로 녹화해 전/후 비교. 프레임 ms는 거의 안 변해야 정상(4.5에서 SceneTree로 옮겨 더 싸짐).
 
@@ -66,11 +70,13 @@ var report: Dictionary = await warmup.warm(FX_SCENES, cam.global_position - cam.
 |---|---|---|
 | `Area3D`가 `StaticBody3D`(및 FREEZE_MODE_STATIC으로 얼린 RigidBody3D)와의 겹침을 **기본으로 감지 안 함**(성능 때문) | 지형·벽을 감지하던 트리거·센서가 조용히 안 울림 | Physics > Jolt Physics 3D > Simulation > **Areas Detect Static Bodies** 켜기(비용↑), 또는 감지 대상을 AnimatableBody3D/CharacterBody3D로 |
 | 얼린 kinematic RigidBody3D가 static/kinematic과의 접촉을 보고 안 함 | `body_entered` 누락 | … > Simulation > **Generate All Kinematic Contacts** |
-| `intersect_ray()`·`RayCast3D`의 `face_index`가 기본 −1 | 면 인덱스로 지형 재질(발소리) 판별하던 코드 | **Enable Ray Cast Face Index** 켜기(메모리↑) 또는 다른 방식 |
-| 조인트 일부 프로퍼티 미지원(PinJoint3D bias/damping/impulse_clamp, HingeJoint3D bias/softness/relaxation, SliderJoint3D 일부) | 물리 소품 튜닝값이 무시됨 | 전환 후 소품을 다시 튜닝 |
-| 단일 바디 조인트에서 node_a/node_b 구분 무시(월드가 node_a) | 방향 의존 조인트 | 재확인 |
+| `intersect_ray()`·`RayCast3D`의 `face_index`가 기본 −1 | 면 인덱스로 지형 재질(발소리) 판별하던 코드 | Physics > Jolt Physics 3D > Queries > **Enable Ray Cast Face Index**(ConcavePolygonShape3D 메모리 약 +25%) 또는 다른 방식 |
+| 조인트의 소프트 리밋류 프로퍼티 다수 미지원(Pin/Hinge/Slider/ConeTwist/Generic6DOF), 기본값이 아니면 경고 | 물리 소품 튜닝값이 무시됨 | 경고 확인 후 다시 튜닝 |
+| 단일 바디 조인트: 지정한 바디가 항상 node_b, 월드가 node_a | 방향 의존 조인트 | "World Node" 설정으로 예전 동작 복원 |
 | 충돌 마진·Baumgarte 처리 방식 다름(위치만 보정) | 쌓기·끼임 느낌 | 플레이테스트 |
-| SoftBody3D ↔ Area3D 상호작용 | 문서가 버전마다 다르다(4.6: 미지원, latest: 지원) | 해당 버전 문서 확인 ⚠ |
+| SoftBody3D가 Area3D의 `body_entered` 등을 **발생시킨다**(GodotPhysics는 안 함). master 문서 기준, 4.6 문서는 "미지원"이라 버전 확인 | 트리거가 천·깃발에 반응 | 마스크로 제외하거나 핸들러에서 걸러 냄 |
+| `WorldBoundaryShape3D`의 유효 평면 크기가 훨씬 작다 | 큰 맵의 바닥·낙사 판정 | "World Boundary Shape Size" 설정 |
+| 접촉 임펄스가 사전 추정값 | 충격량 기반 데미지 | 두 바디가 다른 것과 닿아 있으면 부정확 |
 
 ## 4.5 GPUParticles3D vs CPUParticles3D
 
@@ -85,17 +91,24 @@ var report: Dictionary = await warmup.warm(FX_SCENES, cam.global_position - cam.
 - **Forward+/Mobile 데스크톱(이 플러그인의 기본 대상) → 전부 GPUParticles3D.** CPU로 바꾸는 "최적화"는 하지 않는다.
 - **Compatibility·웹·저가 모바일** → 입자 수십 개짜리 단순 이펙트(먼지, 스파크)는 CPUParticles3D. 코드: `cpu.convert_from_particles(gpu_node)`(ParticleProcessMaterial이 있는 GPU 노드의 설정을 복사). 변환 후 위 표의 사라지는 기능을 쓰던 이펙트인지 눈으로 확인하고, 룩이 바뀌면 사용자에게 보여 준다.
 - 판단이 애매하면 재지 않고 바꾸지 않는다: 같은 이펙트 20개를 동시에 터뜨리는 벤치로 GPU/CPU 버전 p95를 비교.
-- 타격 이펙트처럼 자주 터지는 one-shot은 종류별 **풀**(03 문서 3.1): `restart()`로 재사용하고 `finished` 시그널 ⚠에서 반환. 꺼낼 때 4.3의 `reset_physics_interpolation()`. 첫 사용 끊김은 4.2.
+- 타격 이펙트처럼 자주 터지는 one-shot은 종류별 **풀**(03 문서 3.1): `finished` 시그널(one_shot 이미터만 발생)에서 반환하고 `restart()`로 재사용. GPU 계산이라 `finished` 직후 잠깐은 `emitting = true`가 안 먹을 수 있다(문서) → 풀 크기에 여유를 둔다. `amount`를 바꾸면 재시작되므로 티어 조절은 `amount_ratio`(문서 확인). 꺼낼 때 4.3의 `reset_physics_interpolation()`. 첫 사용 끊김은 4.2.
 - 항상 떠 있는 장식 입자(반딧불, 먼지)는 화면 밖에서도 도는지 `visibility_aabb`로 확인(02 문서 2.5), 먼 것은 Visibility Range로 끈다(02 문서 2.2).
 
 ## 4.6 MultiMesh·오클루전 — 02 문서 보충
 
-- MultiMesh의 `use_colors`/`use_custom_data`도 `instance_count` **전에** 설정한다(`transform_format`과 같은 이유: 버퍼 형식이 바뀜) ⚠. 스프라이트 군중은 `set_instance_custom_data(i, Color(frame, …))` → 셰이더 `INSTANCE_CUSTOM`으로 프레임 선택.
-- MultiMesh는 통째로 컬링되므로 AABB가 실제 분포를 덮는지 확인(`custom_aabb`). 버텍스 셰이더로 바람에 흔들면 원래 AABB 밖으로 나가 가장자리에서 통째로 사라질 수 있다 → `extra_cull_margin` 또는 `custom_aabb` 확대.
+- MultiMesh의 `use_colors`/`use_custom_data`는 `instance_count`가 0일 때만 바꿀 수 있다(문서: 이후에 형식·플래그를 설정해도 효과 없음). 스프라이트 군중은 `set_instance_custom_data(i, Color(frame, …))` → 셰이더 `INSTANCE_CUSTOM`으로 프레임 선택.
+- MultiMesh는 통째로 컬링되므로 AABB가 실제 분포를 덮는지 확인(`custom_aabb` — 수동 지정하면 런타임 AABB 재계산 비용도 없어진다, 문서). 버텍스 셰이더로 바람에 흔들면 원래 AABB 밖으로 나가 가장자리에서 통째로 사라질 수 있다 → `extra_cull_margin` 또는 `custom_aabb` 확대.
 - 오클루전 컬링은 **HD-2D 야외(높은 고정 카메라)에서는 이득이 작다**: 가릴 벽이 거의 없고, 알파 스프라이트는 오클루더로 굽히지 않는다(가려지기만 한다). 실내·골목·성 내부에서만 굽고, 굽기 전후를 같은 벤치로 잰다. 이득이 노이즈 안이면 설정을 끈다(오클루전 버퍼 래스터화 자체가 CPU 비용).
 - 확인: 뷰포트 디버그 드로우의 Occlusion Culling Buffer ⚠, `RENDER_TOTAL_OBJECTS_IN_FRAME`이 벽 뒤를 볼 때 줄어드는지.
 
-## Source (전부 WebSearch 결과 요약으로 확인, 원문 미열람)
+## Source
+직접 읽음(GitHub, master):
+- https://github.com/godotengine/godot-docs/blob/master/tutorials/performance/pipeline_compilations.rst
+- https://github.com/godotengine/godot-docs/blob/master/tutorials/physics/using_jolt_physics.rst
+- https://github.com/godotengine/godot-docs/blob/master/tutorials/physics/interpolation/physics_interpolation_quick_start_guide.rst , …/advanced_physics_interpolation.rst
+- https://github.com/godotengine/godot/blob/master/doc/classes/Performance.xml , GPUParticles3D.xml , MultiMesh.xml
+
+WebSearch 요약으로만 확인(원문 미열람):
 - 파이프라인 컴파일·Shader Baker·Compatibility 워밍업: https://docs.godotengine.org/en/stable/tutorials/performance/pipeline_compilations.html , https://github.com/godotengine/godot/pull/102125 , https://docs.godotengine.org/en/stable/tutorials/rendering/jitter_stutter.html
 - 모니터 이름: https://docs.godotengine.org/en/4.6/classes/class_performance.html
 - 물리 보간: https://docs.godotengine.org/en/4.4/tutorials/physics/interpolation/physics_interpolation_quick_start_guide.html , https://docs.godotengine.org/en/4.4/tutorials/physics/interpolation/using_physics_interpolation.html

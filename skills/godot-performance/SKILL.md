@@ -5,7 +5,7 @@ description: Godot 4(4.4~4.7) 게임, 특히 스프라이트가 있는 HD-2D 3D 
 
 # Godot 4 성능 최적화 (측정 먼저)
 
-> Verification: 2026-12-08 Godot 4.7.2 `scripts/test_perf_probe.gd`를 `--headless`로 5회 실행 PASS(JSON 키·avg≤p95≤max 단언), `--rendering-method forward_plus`(RTX 2070)에서 1회 PASS — 200개 박스 draw calls: 고유 머티리얼 289 / 공유 90 / MultiMesh 90, 프레임 avg 1.64 / 1.05 / 0.97ms(1회 측정, 방향만 신뢰). `scripts/quality_tiers.gd`는 헤드리스 스모크 PASS(렌더 효과는 실측 안 함). API 이름은 docs.godotengine.org/en/stable(4.7) 클래스·튜토리얼 페이지로 대조. 미확인은 ⚠. 2026-12-10 추가분([04 문서](references/04-versions-stutter-interpolation-jolt-particles.md), `scripts/shader_warmup.gd`)은 **Godot 실행 검증 안 함**(gdparse 구문 검사만)이고 공식 문서 원문을 열지 못해 WebSearch 요약에 근거한다 → [99](references/99-uncertainties.md).
+> Verification: 2026-12-08 Godot 4.7.2 `scripts/test_perf_probe.gd`를 `--headless`로 5회 실행 PASS(JSON 키·avg≤p95≤max 단언), `--rendering-method forward_plus`(RTX 2070)에서 1회 PASS — 200개 박스 draw calls: 고유 머티리얼 289 / 공유 90 / MultiMesh 90, 프레임 avg 1.64 / 1.05 / 0.97ms(1회 측정, 방향만 신뢰). `scripts/quality_tiers.gd`는 헤드리스 스모크 PASS(렌더 효과는 실측 안 함). API 이름은 docs.godotengine.org/en/stable(4.7) 클래스·튜토리얼 페이지로 대조. 미확인은 ⚠. 2026-12-10 추가분([04 문서](references/04-versions-stutter-interpolation-jolt-particles.md), `scripts/shader_warmup.gd`)은 **Godot 실행 검증 안 함**(gdparse 구문 검사만). API·설정 이름은 GitHub의 godot-docs `.rst`·`doc/classes/*.xml`(master)로 대조, 릴리스별 변화(4.1절)만 WebSearch 요약 기반 → [99](references/99-uncertainties.md).
 
 ## 규칙 (이 스킬의 전부)
 1. **측정 없이 고치지 않는다.** 감으로 고친 최적화는 대개 룩만 깎는다.
@@ -33,10 +33,10 @@ description: Godot 4(4.4~4.7) 게임, 특히 스프라이트가 있는 HD-2D 3D 
 | 파티클 이펙트 때 끊김 | amount 과다, 큰 `visibility_aabb`, 충돌, 첫 등장 시 컴파일 | 02 문서 2.5, 03 문서 3.3 |
 | 가만히 서 있어도 CPU 높음 | 모든 액터가 `_process` 상시 실행 | `set_process(false)`, 시그널/Timer, Enabler → [03 문서 3.1](references/03-scripts-memory-tiers.md) |
 | 전투·스폰 순간만 끊김 | 인스턴스화/해제, 동기 `load()` | 오브젝트 풀, `load_threaded_request` → 03 문서 3.1, 3.3 |
-| 어떤 이펙트/적이 처음 나올 때만 끊김 | 셰이더·파이프라인 컴파일 | 모니터 5종으로 확인 → 로딩 중 로드 → 숨겨둔 인스턴스/`shader_warmup.gd` → Shader Baker 순서 → [04 문서 4.2](references/04-versions-stutter-interpolation-jolt-particles.md) |
+| 어떤 이펙트/적이 처음 나올 때만 끊김 | 셰이더·파이프라인 컴파일 | 모니터 5종으로 확인 → 로딩 중 로드 → **숨긴 인스턴스**(보이지 않아도 한 번 인스턴스화되면 사전 컴파일) → 뷰포트 간 MSAA 일치. Compatibility는 `shader_warmup.gd` → [04 문서 4.2](references/04-versions-stutter-interpolation-jolt-particles.md) |
 | 프레임은 충분한데 캐릭터·스프라이트가 떨림(고주사율 모니터) | 물리 60Hz와 화면 주사율 불일치 | 3D 물리 보간 + `reset_physics_interpolation()` → 04 문서 4.3 |
 | Godot 버전을 올린 뒤 룩·성능·트리거 동작이 달라짐 | 4.6 Glow 변경, 새 프로젝트 기본값(Jolt, D3D12), Jolt의 Area3D↔Static 미감지 | `project.godot`에서 엔진·드라이버 확인 → 04 문서 4.1, 4.4 |
-| 내보낸 빌드의 첫 로딩이 김(D3D12·Metal) | 로딩 시 셰이더 변환 | Shader Baker(헤드리스 export에선 안 구워짐) → 04 문서 4.2 |
+| 내보낸 빌드의 첫 로딩이 김(D3D12·Metal) | 로딩 시 셰이더 변환 | Export 프리셋 Shader Baker > Enabled(끊김 대책 아님, 헤드리스 export·웹·Compatibility 미지원) → 04 문서 4.2 |
 | 웹·Compatibility에서 파티클이 무겁거나 안 나옴 | GPU 파티클 제약 | 단순 이펙트만 CPUParticles3D로 변환 → 04 문서 4.5 |
 | 물리 시간 큼, `COLLISION_PAIRS` 많음 | Area/RayCast 과다, 복잡한 충돌 도형 | 레이어·마스크, 단순 도형, 쿼리 통합 → 03 문서 3.1 |
 | VRAM·로딩 큼 | 큰 Lossless 시트, 안 쓰는 텍스처, 풀 크기 | Video RAM 탭, 시트 패킹; 스프라이트 Lossless는 유지 → [03 문서 3.2](references/03-scripts-memory-tiers.md) |
@@ -74,4 +74,4 @@ timeout 120 godot --rendering-method forward_plus --script <절대경로>/test_p
 - [99 확인 못 한 것](references/99-uncertainties.md) — 실행·원문 미확인 목록 전체
 
 ## 확인 못 한 것 (⚠)
-04 문서와 `shader_warmup.gd`는 실행·원문 대조 없이 작성(검색 요약 기반). 그 밖에 `get_render_info` 호출, `thread_model` 값의 의미, 파티클 충돌 비용 순서, 각 포스트 효과의 절대 비용 등 → 전체 목록은 [99](references/99-uncertainties.md). 출처 목록은 각 references 첫 줄(04는 끝의 Source 절).
+`shader_warmup.gd`는 실행 안 함, 04 문서 4.1은 검색 요약 기반, 대조한 문서는 master 브랜치. 그 밖에 `get_render_info` 호출, `thread_model` 값의 의미, 파티클 충돌 비용 순서, 각 포스트 효과의 절대 비용 등 → 전체 목록은 [99](references/99-uncertainties.md). 출처 목록은 각 references 첫 줄(04는 끝의 Source 절).

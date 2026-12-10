@@ -3,7 +3,7 @@
 ## 실행
 - `scripts/battle_systems.gd`, `scripts/test_battle_systems.gd`(2026-12-10 추가)는 **Godot에서 실행하지 않았다**(작업 환경에 Godot 없음). 한 것: gdtoolkit `gdparse` 구문 검사 통과, 테스트의 기대값(CTB 300턴 중 빠른 쪽 200회, 라운드 선공 1990/2000, 상태 확률 0.45, 경험치 3000/250, 브레이크 주기 1.4333 등)을 Python 이식으로 검산. 타입 추론 오류 같은 런타임 문제는 Godot으로 한 번 돌려야 확정된다: `timeout 120 godot --headless --script <절대경로>/test_battle_systems.gd`.
 - 라운드 선공 체크(1900/2000 초과)는 Python 난수로 확인했다. Godot RNG에서는 수치가 다르지만 이론값 99.6%라 여유가 크다.
-- `Array.sort_custom`이 안정 정렬이 아니라는 점은 기억 기반(클래스 문서 재확인 필요). 코드는 id까지 비교해 이 가정에 기대지 않는다.
+- `Array.sort_custom`이 안정 정렬이 아니라는 점은 godot `doc/classes/Array.xml`(master)에서 확인("The sorting algorithm used is not stable"). 코드는 id까지 비교한다.
 - Resource/JSON 로더 스니펫, `--path`로 프로젝트와 함께 돌리는 테스트, p가 자주 바뀔 때 n을 유지하는 PRD 변형은 실행 확인 안 함(기존).
 
 ## 외부 게임 수치 (전부 WebSearch 요약으로만 확인 — 이 세션에서 원문 페이지를 열 수 없었다)

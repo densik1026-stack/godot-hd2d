@@ -48,7 +48,7 @@
 ## 2.5 파티클
 | 설정 | 효과 | 주의 |
 |---|---|---|
-| `amount` / `amount_ratio` | 입자 수. `amount_ratio`는 런타임에 안전하게 줄일 수 있다(티어에 사용) | `amount`를 바꾸면 시스템이 재시작된다 ⚠ |
+| `amount` / `amount_ratio` | 입자 수. `amount_ratio`는 런타임에 안전하게 줄일 수 있다(티어에 사용) | `amount`를 바꾸면 시스템이 재시작된다(GPUParticles3D.xml 확인) |
 | `lifetime` | 수명이 짧으면 동시 입자 수↓ | |
 | `visibility_aabb` | 이 박스가 화면에 보일 때만 활성(`extra_cull_margin` 가산). **충돌·어트랙터도 이 영역 안에서만 작동**. 너무 크면 항상 켜짐, 너무 작으면 사라짐 | 기본 (-4,-4,-4,8,8,8). 에디터 Generate AABB로 맞춘다 |
 | `fixed_fps` | 기본 30. 시뮬레이션이 아니라 표시 프레임이 고정(문서). 낮추면 GPU 비용↓ | `interpolate`(기본 true)가 부드럽게 보정 |
