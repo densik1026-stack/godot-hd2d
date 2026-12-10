@@ -5,7 +5,7 @@ description: HD-2D/JRPG 맵을 "무엇을 어디에 왜 두는가"로 설계한�
 
 # 레벨 디자인 (Level Design) — HD-2D/JRPG 맵 설계
 
-> Verification: 2026-12-10 `scripts/level_budget.py --selftest`, `scripts/dungeon_graph.py --selftest` 통과(Python 3.13). GDScript 3개(`scene_router.gd`, `door.gd`, `level.gd`)와 문서 속 스니펫은 **실행 검증 안 함**(이 머신에 Godot 없음). 출처는 전부 WebSearch 요약으로만 확인했고 원문은 열지 못했다(호스트 차단). ⚠ 표시 수치는 근거가 약한 출발값이다 → [references/99-uncertainties.md](references/99-uncertainties.md)
+> Verification: 2026-12-10 `scripts/level_budget.py --selftest`, `scripts/dungeon_graph.py --selftest` 통과(Python 3.13). GDScript 3개(`scene_router.gd`, `door.gd`, `level.gd`)와 문서 속 스니펫은 **실행 검증 안 함**(이 머신에 Godot 없음). 출처는 전부 WebSearch 요약으로만 확인했고 원문은 열지 못했다(호스트 차단). ⚠ 표시 수치는 근거가 약한 출발값이다 → [references/99-uncertainties.md](references/99-uncertainties.md) **2026-12-10 갱신**: Godot 4.7.2(xvfb, Compatibility 렌더러)에서 scripts/ 전체가 오류 없이 로드·컴파일됐고, `tests/smoke/run.sh` 런타임 스모크 통과 — `scripts/scene_router.gd`·`door.gd`·`level.gd`(씬 전환 후 스폰 지점 배치). 문서 속 코드 조각과 Forward+ 전용 동작은 여전히 실행 검증 안 함.
 
 결과물: 회색 블록 상태에서 이미 길이 읽히고, 걷는 시간이 예산 안이며, 문·스폰이 쌍으로 연결된 맵. 그 뒤에 타일과 소품을 입힌다.
 경계: 블록·MeshLibrary·GridMap 조작법 → godot-hd2d 02 문서. 조명 → godot-hd2d 03·10 문서. 소품·디테일 → game-polish 03 문서. 이 스킬은 그 **앞 단계**다.

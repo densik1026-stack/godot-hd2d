@@ -5,7 +5,7 @@ description: Godot 4(4.4~4.7) 게임, 특히 스프라이트가 있는 HD-2D 3D 
 
 # Godot 4 성능 최적화 (측정 먼저)
 
-> Verification: 2026-12-08 Godot 4.7.2 `scripts/test_perf_probe.gd`를 `--headless`로 5회 실행 PASS(JSON 키·avg≤p95≤max 단언), `--rendering-method forward_plus`(RTX 2070)에서 1회 PASS — 200개 박스 draw calls: 고유 머티리얼 289 / 공유 90 / MultiMesh 90, 프레임 avg 1.64 / 1.05 / 0.97ms(1회 측정, 방향만 신뢰). `scripts/quality_tiers.gd`는 헤드리스 스모크 PASS(렌더 효과는 실측 안 함). API 이름은 docs.godotengine.org/en/stable(4.7) 클래스·튜토리얼 페이지로 대조. 미확인은 ⚠. 2026-12-10 추가분([04 문서](references/04-versions-stutter-interpolation-jolt-particles.md), `scripts/shader_warmup.gd`)은 **Godot 실행 검증 안 함**(gdparse 구문 검사만). API·설정 이름은 GitHub의 godot-docs `.rst`·`doc/classes/*.xml`(master)로 대조, 릴리스별 변화(4.1절)만 WebSearch 요약 기반 → [99](references/99-uncertainties.md).
+> Verification: 2026-12-08 Godot 4.7.2 `scripts/test_perf_probe.gd`를 `--headless`로 5회 실행 PASS(JSON 키·avg≤p95≤max 단언), `--rendering-method forward_plus`(RTX 2070)에서 1회 PASS — 200개 박스 draw calls: 고유 머티리얼 289 / 공유 90 / MultiMesh 90, 프레임 avg 1.64 / 1.05 / 0.97ms(1회 측정, 방향만 신뢰). `scripts/quality_tiers.gd`는 헤드리스 스모크 PASS(렌더 효과는 실측 안 함). API 이름은 docs.godotengine.org/en/stable(4.7) 클래스·튜토리얼 페이지로 대조. 미확인은 ⚠. 2026-12-10 추가분([04 문서](references/04-versions-stutter-interpolation-jolt-particles.md), `scripts/shader_warmup.gd`)은 **Godot 실행 검증 안 함**(gdparse 구문 검사만). API·설정 이름은 GitHub의 godot-docs `.rst`·`doc/classes/*.xml`(master)로 대조, 릴리스별 변화(4.1절)만 WebSearch 요약 기반 → [99](references/99-uncertainties.md). **2026-12-10 갱신**: Godot 4.7.2(xvfb, Compatibility 렌더러)에서 scripts/ 전체가 오류 없이 로드·컴파일됐고, `tests/smoke/run.sh` 런타임 스모크 통과 — `scripts/shader_warmup.gd`(`warm`/`snapshot`/`delta` 실행). 문서 속 코드 조각과 Forward+ 전용 동작은 여전히 실행 검증 안 함.
 
 ## 규칙 (이 스킬의 전부)
 1. **측정 없이 고치지 않는다.** 감으로 고친 최적화는 대개 룩만 깎는다.

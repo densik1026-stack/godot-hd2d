@@ -112,13 +112,16 @@ func knockback(sprite: Node3D, from: Vector3, dist: float) -> void:
 	var old: Array = _push.get(sprite, [])
 	if old and old[0].is_valid():
 		old[0].kill()          # hit again mid-push: keep the first home or the sprite creeps away
+		old[2].kill()
 		home = old[1]
 	sprite.scale = Vector3(1.25, 0.75, 1.0)   # I1 squash_scale (1.25, 0.75); origin must be at the feet
-	var tw := sprite.create_tween().set_parallel()
-	tw.tween_property(sprite, "scale", Vector3.ONE, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	# scale gets its own tween: in one parallel tween the return would wait for the 0.4 s elastic to finish
+	var sq := sprite.create_tween()
+	sq.tween_property(sprite, "scale", Vector3.ONE, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	var tw := sprite.create_tween()
 	tw.tween_property(sprite, "position", home + dir.normalized() * dist, 0.08).set_ease(Tween.EASE_OUT)
-	tw.chain().tween_property(sprite, "position", home, 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	_push[sprite] = [tw, home]
+	tw.tween_property(sprite, "position", home, 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_push[sprite] = [tw, home, sq]
 
 func spawn_vfx(point: Vector3) -> void:
 	var fx := hit_vfx.instantiate() as Node3D
@@ -168,6 +171,6 @@ func _process(_delta: float) -> void:
 		return
 	trauma = maxf(trauma - shake_decay * dt, 0.0)
 	var s := trauma * trauma * max_shake * shake_option
-	_kick = _kick.lerp(Vector2.ZERO, minf(dt * 12.0, 1.0))   # gone in about 0.25 s
 	camera.h_offset = _kick.x + randf_range(-s, s)
 	camera.v_offset = _kick.y + randf_range(-s, s)
+	_kick = _kick.lerp(Vector2.ZERO, minf(dt * 12.0, 1.0))   # gone in about 0.25 s; decay after use so a slow frame still shows the kick

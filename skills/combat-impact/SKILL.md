@@ -5,7 +5,7 @@ description: 전투 스킬의 타격감(임팩트)을 층층이 쌓는다 — �
 
 # 전투 타격감 (Combat Impact)
 
-> Verification: not verified by execution (2026-12-10, 이 머신에 Godot 없음). 값과 코드는 영상 화면에서 옮겼고, 3D(HD-2D)로 옮긴 부분은 ⚠ 또는 "추론"으로 표시했다. W 출처는 웹 검색 요약만 읽었다(원문 미열람).
+> Verification: not verified by execution (2026-12-10, 이 머신에 Godot 없음). 값과 코드는 영상 화면에서 옮겼고, 3D(HD-2D)로 옮긴 부분은 ⚠ 또는 "추론"으로 표시했다. W 출처는 웹 검색 요약만 읽었다(원문 미열람). **2026-12-10 갱신**: Godot 4.7.2(xvfb, Compatibility 렌더러)에서 scripts/ 전체가 오류 없이 로드·컴파일됐고, `tests/smoke/run.sh` 런타임 스모크 통과 — `scripts/impact_fx.gd`(겹친 히트스톱 연장, 연타 넉백 원위치 복귀, 카메라 킥). 문서 속 코드 조각과 Forward+ 전용 동작은 여전히 실행 검증 안 함.
 
 결과물: 접촉 프레임 한 번에 6~8개 층이 같은 프레임에 터지고, 강도가 일반·크리·피니셔로 갈리며, 하나씩 켜고 끄며 튜닝할 수 있고, 정보를 가리지 않는 타격.
 출처 영상 여섯 편: [I1] Godot 6레이어 타격감(코드 전체), [I2] Godot 3D 히트 이펙트(파티클·데칼), [I3] UE5 피드백 시스템(히트스톱·임팩트 프레임·곡선), [I4] "Juice it or lose it", [I5] 게임 필 10가지, [I6] 게임 필의 과학.

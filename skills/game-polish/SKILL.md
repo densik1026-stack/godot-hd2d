@@ -5,7 +5,7 @@ description: 아트 방향은 좋은데 "디테일이 부족한" 게임을 출�
 
 # 게임 폴리싱과 그래픽 디테일
 
-> Verification: not verified by execution (2026-12-08, 2026-12-10 보강 모두 이 머신에 Godot 없음). P# 값은 영상 화면에서 옮겼다. W# 값은 글 자료의 검색 요약에서 옮겼다(원문 미열람). ⚠ 표시는 출처 밖 추론이다. `scripts/scene_transition.gd`·`scene_wipe.gdshader`는 실행 안 함(마스크 식만 Python 확인).
+> Verification: not verified by execution (2026-12-08, 2026-12-10 보강 모두 이 머신에 Godot 없음). P# 값은 영상 화면에서 옮겼다. W# 값은 글 자료의 검색 요약에서 옮겼다(원문 미열람). ⚠ 표시는 출처 밖 추론이다. `scripts/scene_transition.gd`·`scene_wipe.gdshader`는 실행 안 함(마스크 식만 Python 확인). **2026-12-10 갱신**: Godot 4.7.2(xvfb, Compatibility 렌더러)에서 scripts/ 전체가 오류 없이 로드·컴파일됐고, `tests/smoke/run.sh` 런타임 스모크 통과 — `scripts/scene_transition.gd`·`scene_wipe.gdshader`(`Transition.through`). 문서 속 코드 조각과 Forward+ 전용 동작은 여전히 실행 검증 안 함.
 
 목표: 모두를 만족시키는 게임이 아니라, **사서 하는 사람에게 확실한 재미와 이 게임만의 분위기가 전해지는** 게임. 폴리시 작업은 모두 이 기준으로 넣고 뺀다.
 출처 영상 여섯 편: [P1] 2D 게임 마감 5패스, [P2] 게임에 생기 넣기(파티클·셰이더·애니메이션), [P3] 인디 폴리시 전략, [P4] 픽셀 팁 30, [P5] Quixel 세트 드레싱, [P6] 게임 필의 과학(페이싱).

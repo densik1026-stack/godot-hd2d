@@ -5,7 +5,7 @@ description: 게임 UI/UX를 "촌스러움"에서 "다듬어진" 수준으로 �
 
 # 게임 UI/UX 디자인
 
-> Verification: not verified by execution (2026-12-08, 이 머신에 Godot 없음). 값과 코드는 영상 화면에서 옮겼다. ⚠ 표시는 영상 밖 추론이나 화면에서 확인하지 못한 부분이다. 05~07 문서(2026-12-10)는 영상이 아니라 글 자료([R1]~[R13])로 썼고 역시 실행 검증 안 함.
+> Verification: not verified by execution (2026-12-08, 이 머신에 Godot 없음). 값과 코드는 영상 화면에서 옮겼다. ⚠ 표시는 영상 밖 추론이나 화면에서 확인하지 못한 부분이다. 05~07 문서(2026-12-10)는 영상이 아니라 글 자료([R1]~[R13])로 썼고 역시 실행 검증 안 함. **2026-12-10 갱신**: Godot 4.7.2(xvfb, Compatibility 렌더러)에서 scripts/ 전체가 오류 없이 로드·컴파일됐고, `tests/smoke/run.sh` 런타임 스모크 통과 — `scripts/input_prompts.gd`(오토로드 로드, 내장 assert). 문서 속 코드 조각과 Forward+ 전용 동작은 여전히 실행 검증 안 함.
 
 결과물: 장르 관습과 플레이어의 결정에 근거한 레이아웃, 하나의 시스템으로 읽히는 시각 언어, Theme 하나로 관리되는 Godot UI, 짧고 소리가 붙은 모션.
 출처 영상 다섯 편: [U1] KobeDev(Godot 테마, 9-slice, Type Variation), [U2] 16BitDev(픽셀아트 StyleBoxFlat 버튼, 인벤토리와 파티 UI), [U3] Tim Ruswick(정보 위계, 시선 위치), [U4] Jonas Tyroller(Blizzard식 UI 폴리싱), [U5] Christina Creates Games(디자이너의 UI 설계 과정).

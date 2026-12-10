@@ -5,7 +5,7 @@ description: Godot 4 HD-2D RPG의 소리를 짠다 — AudioBus 레이아웃(Mas
 
 # 게임 오디오 (Game Audio)
 
-> Verification: not verified by execution (2026-12-10, 이 머신에 Godot 없음). 코드는 직접 작성했고 실행·파싱하지 않았다. Godot 문서 사이트에 직접 접속할 수 없어 API 이름·기본값은 **검색 요약**으로 확인했다. ⚠는 추론 또는 귀로 조정할 시작값. 상세는 [references/99-uncertainties.md](references/99-uncertainties.md).
+> Verification: not verified by execution (2026-12-10, 이 머신에 Godot 없음). 코드는 직접 작성했고 실행·파싱하지 않았다. Godot 문서 사이트에 직접 접속할 수 없어 API 이름·기본값은 **검색 요약**으로 확인했다. ⚠는 추론 또는 귀로 조정할 시작값. 상세는 [references/99-uncertainties.md](references/99-uncertainties.md). **2026-12-10 갱신**: Godot 4.7.2(xvfb, Compatibility 렌더러)에서 scripts/ 전체가 오류 없이 로드·컴파일됐고, `tests/smoke/run.sh` 런타임 스모크 통과 — `scripts/audio_manager.gd`(`Audio.self_test()`). 문서 속 코드 조각과 Forward+ 전용 동작은 여전히 실행 검증 안 함.
 
 결과물: 버스 5개로 나뉜 믹스, 전투에 들어가고 나올 때 끊기지 않는 음악, 반복해도 기계적이지 않은 효과음, 재시작해도 유지되는 볼륨 설정, 그리고 "소리 없는 행동"이 없는 게임.
 

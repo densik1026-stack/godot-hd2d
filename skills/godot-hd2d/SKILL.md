@@ -5,7 +5,7 @@ description: Godot 4(Forward+)에서 옥토패스 트래블러풍 HD-2D 씬을 �
 
 # Godot 4에서 HD-2D 씬 만들기
 
-> Verification: not verified by execution (2026-12-07, 이 머신에 Godot 없음). 모든 값·코드는 영상 화면에서 옮겼다. ➕ 표시는 영상 밖에서 보충한 부분, ⚠ 표시는 화면에서 확인하지 못한 부분이다.
+> Verification: not verified by execution (2026-12-07, 이 머신에 Godot 없음). 모든 값·코드는 영상 화면에서 옮겼다. ➕ 표시는 영상 밖에서 보충한 부분, ⚠ 표시는 화면에서 확인하지 못한 부분이다. **2026-12-10 갱신**: Godot 4.7.2(xvfb, Compatibility 렌더러)에서 scripts/ 전체가 오류 없이 로드·컴파일됐고, `tests/smoke/run.sh` 런타임 스모크 통과 — `scripts/day_night.gd`(시간대 전환)·`water_hd2d.gdshader`(컴파일만, 화면 확인 안 함). 문서 속 코드 조각과 Forward+ 전용 동작은 여전히 실행 검증 안 함.
 
 결과물: 픽셀아트 캐릭터가 3D 블록 레벨을 걸어다니고, 그림자·블룸·배경 블러·비네트·빛줄기가 들어간 HD-2D 씬.
 출처 영상 여덟 편: [V1] Godot 4.1 HD-2D 튜토리얼(구현 세부), [V2] Chrono Trigger "End of Time" HD-2D 리메이크(원작 에셋 → 3D 작업 흐름), [V3] 같은 작가의 Godot 4.0판(대안 조명 프리셋), [V4] HD-2D 캐릭터 코드(8방향, 카메라 기준 이동, 1인칭 전환), [V5] 3D 픽셀아트(SubViewport + 외곽선 셰이더), [V6] 조명 레시피(주간·야간·실내), [V7] Eastshade 아트 디렉션(라이트 카드), [V8] 옥토패스 개발진의 HD-2D 마감 기법(UE5 재현). 모션 개선과 그래픽 품질은 공식 문서와 포럼에서 모았다(05, 07 문서).

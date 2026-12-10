@@ -5,7 +5,7 @@ description: 전투 숫자를 설계하고 Godot 4에 구현한다 — 치명타
 
 # 전투 숫자 설계 (Combat Math)
 
-> Verification: 2026-12-08 Godot 4.7.2(headless)로 `scripts/test_crit_math.gd` 실행 — 9개 체크 전부 PASS, exit 0 (PRD 발동률 p=0.1/0.25/0.5 ±0.5%p, p=0.25 최장 가뭄 PRD 10 vs 일반 35, 기대 데미지 공식 vs 시뮬레이션 1% 이내, 최소 데미지 ≥ 1, 확률 clamp/cap, 파이프라인 순서). 공식 산술은 직접 계산·시뮬레이션으로 확인. 외부 게임의 사례와 "권장 수치"는 ⚠ 표시(기억·관행 기반). 2026-12-10 추가분(10장, 04·05 문서, `scripts/battle_systems.gd`·`test_battle_systems.gd`)은 **Godot 실행 검증 안 함**: gdparse 구문 검사 통과 + 테스트 기대값을 Python 이식으로 검산. 외부 게임 수치는 WebSearch 요약으로만 확인 → [99](references/99-uncertainties.md).
+> Verification: 2026-12-08 Godot 4.7.2(headless)로 `scripts/test_crit_math.gd` 실행 — 9개 체크 전부 PASS, exit 0 (PRD 발동률 p=0.1/0.25/0.5 ±0.5%p, p=0.25 최장 가뭄 PRD 10 vs 일반 35, 기대 데미지 공식 vs 시뮬레이션 1% 이내, 최소 데미지 ≥ 1, 확률 clamp/cap, 파이프라인 순서). 공식 산술은 직접 계산·시뮬레이션으로 확인. 외부 게임의 사례와 "권장 수치"는 ⚠ 표시(기억·관행 기반). 2026-12-10 추가분(10장, 04·05 문서, `scripts/battle_systems.gd`·`test_battle_systems.gd`)은 **Godot 실행 검증 안 함**: gdparse 구문 검사 통과 + 테스트 기대값을 Python 이식으로 검산. 외부 게임 수치는 WebSearch 요약으로만 확인 → [99](references/99-uncertainties.md). **2026-12-10 갱신**: Godot 4.7.2(xvfb, Compatibility 렌더러)에서 scripts/ 전체가 오류 없이 로드·컴파일됐고, `tests/smoke/run.sh` 런타임 스모크 통과 — `scripts/test_battle_systems.gd` 9개 체크 ALL PASS. 문서 속 코드 조각과 Forward+ 전용 동작은 여전히 실행 검증 안 함.
 
 결과물: 치명타가 **이해 가능한 숫자**(툴팁의 20%가 정말 20%)이고, 연속 불운/연속 행운이 통제되고, 시드를 주면 재현되고, 밸런스를 바꾸면 **테스트가 먼저 알려 주는** 전투 계산.
 
