@@ -1,20 +1,25 @@
 # 99. 확인 못 한 것과 건너뛴 것
 
-## 가장 큰 구멍: PixelLab 공식 문서를 직접 읽지 못했다 ⚠
-- 이 세션(2026-12-10)에서 `api.pixellab.ai`, `www.pixellab.ai`는 네트워크 허용 목록 밖(`ENOTFOUND`)이었다. 01 문서의 API 내용은 전부 **WebSearch 요약**(공식 페이지 요약 + 제3자 저장소 요약)이고, 원문 대조를 못 했다.
-- 해결: 세션 네트워크에 `api.pixellab.ai`(필요하면 `www.pixellab.ai`)를 허용한 뒤 `https://api.pixellab.ai/v2/llms.txt`와 `/v2/openapi.json`을 읽어 01 문서를 고친다.
-- 유료 생성 호출은 한 번도 하지 않았다. 실제 PixelLab 출력물로 후처리 스크립트를 시험하지 않았다(합성 이미지만).
+## PixelLab
+- 2026-12-10에 공식 `llms.txt` 전문과 `/v2/openapi.json`에서 뽑은 경로·스키마로 01 문서를 대조했다. 초안의 [제3자]/[기억]/충돌 항목은 스펙 기준으로 확정했고, 스펙에 없는 것은 지웠다.
+- **유료 생성 호출은 한 번도 하지 않았다.** 01 문서는 스키마 대조이지 실행 결과가 아니다. 실제 PixelLab 출력물로 `sprite_post.py`를 시험하지 않았다(합성 이미지만).
+- 스펙은 배포 때마다 다시 생성된다. 01 문서의 날짜가 오래됐으면 다시 읽는다.
 
-### 항목별
-- v2 경로 이름: `create-image-pixflux`만 확인. bitforge·rotate·inpaint·animate-*·estimate-skeleton·8-rotations·캐릭터 생성의 v2 정확한 경로는 미확인.
-- 크기 제한 충돌: rotate(공식 API 페이지 요약 "최대 128" vs 제3자 "16~200"), skeleton(공식 "최대 128" vs 제3자 "16~256"), 8-rotations(공식 "참조 최대 168" / 제3자 "32~168"), 캐릭터 생성 16~128과 "16 요청 → 24 캔버스"는 제3자 한 명의 탐침.
-- `outline` enum 중 `single color outline`, `selective outline`, `lineless`는 모델 기억. `seed`, `text_guidance_scale`, `isometric`, `oblique_projection`, `coverage_percentage` 같은 그 밖의 파라미터도 있을 수 있으나 확인 못 해 적지 않았다.
-- 이미지 인코딩(`{"type":"base64","base64":...}`)과 응답 모양(`image.base64`, 사용 크레딧 필드)은 기억.
-- 인페인팅 마스크 형식(흰색=다시 그림? 알파?), rotate의 from/to 파라미터 이름, skeleton 키포인트 형식은 미확인.
-- v2의 비동기 작업(작업 ID, 상태 필드, 폴링 간격), 요율 제한, 호출당 크레딧은 미확인. MCP의 "4방향 2~3분, 8방향 3~5분"은 제3자 문서.
-- MCP `animate_character`의 인자 이름이 공식 README(`animation=`)와 제3자(`template_animation_id=`, `mode=`)가 다르다.
-- MCP ZIP의 폴더 구조·파일 이름 규칙은 미확인 → 03 문서의 파일 이름 규격으로 직접 바꿔야 할 수 있다.
-- `view` 추천값(`low top-down`)과 색 수 시작값(12~16)은 추론.
+### 스펙으로 확정된 것(초안에서 바뀐 점)
+- 권장 진입점은 pixflux·rotate가 아니라 `create-character-v3` → `animate-character`. pixflux·bitforge·rotate·inpaint·animate-with-skeleton·animate-with-text는 옛 엔드포인트(동작하나 새 통합의 출발점은 아님).
+- 크기 충돌 해소: rotate는 16/32/64/128, 옛 skeleton은 16/32/64/128/256, 8-rotations-v2는 32~168(참조 최대 168), 8-rotations-v3·v3 캐릭터·v3 애니메이션은 최대 256.
+- `outline` enum 네 값, `seed`, 이미지 인코딩(`{type:"base64", base64, format}`), 마스크(흰색 = 다시 그림), 작업 폴링(`/background-jobs/{id}`, `processing`/`completed`/`failed`) 모두 확인.
+- 초안의 "요금제별 상한(무료 200×200, tier1 320×320…)", "16×16 요청 → 24×24 캔버스"는 스펙에 없어 지웠다.
+
+### 아직 모르는 것 ⚠
+- **MCP 도구**: 서버 주소와 인증만 확인. 도구 이름·인자·비용은 `api.pixellab.ai/mcp/docs`를 받지 못해 미대조.
+- `template_animation_id` 전체 목록: 스펙이 앞 10개만 보여 주고 `...`로 끊는다.
+- `/rotate`의 크기: 설명문은 네 가지 정사각형, 스키마 축 범위는 16~200. 설명문을 따랐다. 그 사이 크기가 실제로 거절되는지는 호출해 봐야 안다.
+- `detail` 값 표기가 엔드포인트마다 다르다(`highly detailed` enum vs 옛 캐릭터 엔드포인트 설명문의 `high detail`). 캐릭터 v3는 enum이 아닌 문자열이라 틀려도 422가 안 날 수 있다.
+- 호출당 실제 USD, 요금제별 동시 작업 한도, 429/529의 대기 시간.
+- ZIP의 `{animation_type}` 폴더 이름 규칙과 `metadata.json` 필드, 스프라이트시트 JSON의 정확한 키 → 03 문서의 파일 이름 규격으로 옮기는 스크립트는 실제 ZIP을 받아 보고 쓴다.
+- 스펙에서 읽지 않은 엔드포인트: `generate-image-v2`, Pro Flash 계열, `create-character-pro`, `create-character-state`, 장비(equipment), 오브젝트, 타일·맵·UI·오디오.
+- `view: low top-down`이 우리 카메라 각에 맞는지(스펙은 약 20°라고만 한다), 색 수 시작값(12~16)은 추론.
 
 ## Godot
 - Godot 실행 파일이 없어(`which godot` 없음) 03 문서의 EditorScript와 검사 코드는 **실행 검증 안 함**.
