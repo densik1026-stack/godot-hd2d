@@ -40,7 +40,7 @@ Sprite3D에 시트를 직접 쓸 때: `hframes = 프레임 수`, `vframes = 1`, 
 - 검사 한 줄:
   ```gdscript
   for s in get_tree().root.find_children("*", "SpriteBase3D", true, false):
-      assert(is_equal_approx(s.pixel_size, SPRITE_PIXEL_SIZE) and s.texture_filter == BaseMaterial3D.TEXTURE_FILTER_NEAREST, s.get_path())
+      assert(is_equal_approx(s.pixel_size, SPRITE_PIXEL_SIZE) and s.texture_filter == BaseMaterial3D.TEXTURE_FILTER_NEAREST, str(s.get_path()))
   ```
 
 ## 3.5 SpriteFrames 자동 생성

@@ -34,6 +34,10 @@ Godot 4(Forward+)에서 HD-2D 씬(3D 월드 위 2D 픽셀 캐릭터, GridMap 레
 - 보강: godot-hd2d(물·날씨·주야·정렬·4.4~4.7 버전 보정), combat-impact(실측 히트스톱 수치, `impact_fx.gd` 버그 3건 수정), character-animation(입력 버퍼·판정 동기화·픽셀 제작), game-polish(화면 전환·상호작용·팔레트), pixel-outline(가독성·버전 메모), game-ui-design(JRPG 화면·한글 픽셀 폰트·접근성·포커스), combat-math(약점/브레이크·턴 순서·상태이상·성장), godot-performance(셰이더 끊김·물리 보간·Jolt·파티클), game-check(오디오·맵·스프라이트 영역 추가)
 - `tests/smoke/run.sh <godot>` — 스킬 스크립트를 임시 프로젝트로 모아 돌리는 런타임 스모크 테스트(Godot 4.7.2 통과)
 
+1.12.0 — Godot 4.7.2 호환 검증과 **turn-battle** 스킬:
+- **turn-battle** — 라운드제(옥토패스형) 턴 전투 뼈대. 규칙 루프 `battle_loop.gd`가 수치(combat-math)·메뉴·연출과 분리돼 있어 헤드리스로 전투 전체를 테스트한다(4.7.2에서 10개 체크 통과: 시드 재현, 브레이크로 턴 상실, 복귀 시 선행동 등)
+- `tests/snippets/run.sh <godot>` — 스킬 문서의 GDScript 조각 58개를 전부 뽑아 4.7.2에서 컴파일. 엔진 API 오류 1건(`assert` 메시지에 NodePath)을 찾아 고쳤고 나머지는 통과(문맥이 없는 조각이라 타입을 모르는 변수의 멤버 호출은 검사되지 않는다)
+
 ## 설치 (Claude 데스크톱 앱 Code 탭 / Claude Code)
 
 메시지 입력창에 입력:

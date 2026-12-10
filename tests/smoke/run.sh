@@ -12,6 +12,7 @@ for d in "$ROOT"/skills/*/scripts; do
 	mkdir -p "$P/$n"
 	cp "$d"/*.gd "$d"/*.gdshader "$d"/*.gdshaderinc "$P/$n/" 2>/dev/null || true
 done
+cp "$ROOT"/skills/combat-math/scripts/{battle_systems,crit_roll}.gd "$P/turn-battle/"   # battle_loop.gd preloads its siblings
 cp "$ROOT"/tests/smoke/{smoke.gd,a.tscn,b.tscn} "$P/"
 cat > "$P/project.godot" <<'CFG'
 config_version=5
