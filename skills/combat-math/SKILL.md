@@ -1,11 +1,11 @@
 ---
 name: combat-math
-description: 전투 숫자(치명타 중심)를 설계하고 Godot 4에 구현한다 — 치명타 확률 vs 배율, 기대 데미지 = base × (1 + p × (m − 1)), 확률 상한(cap), 데미지 파이프라인 순서(base→공격 스탯→스킬→크리→방어→저항→최소 데미지→반올림, 랜덤은 1번만), 스탯→확률 변환(stat/(stat+K) 체감 수익, 선형+상한, K 고르기), 확률 보정 PRD(P(n)=C×n, 이분법으로 C 계산)와 일반 랜덤·백(shuffle) 비교, 방어 공식(차감형 vs 100/(100+armor))과 크리 상호작용, 시드 RandomNumberGenerator 재현성, 몬테카를로 밸런스 검증과 헤드리스 회귀 테스트, 크리 플래그 결과 구조체로 combat-impact 연출 연결, 숫자의 데이터화(Resource/JSON). 실행 가능한 GDScript와 자체 테스트 포함. Use when 사용자가 "치명타 확률", "크리티컬", "크리 데미지", "데미지 공식", "방어력 공식", "확률 보정", "연속 불운", "크리 안 뜸", "크리 몰빵", "밸런스 시뮬레이션", "몬테카를로", "crit chance", "damage formula", "pseudo-random", "PRD", "RNG 시드"를 말할 때. 타격 연출은 combat-impact, 데미지 숫자 UI는 game-ui-design 스킬과 함께 쓴다.
+description: 전투 숫자를 설계하고 Godot 4에 구현한다 — 치명타 확률 vs 배율, 기대 데미지 = base × (1 + p × (m − 1)), 확률 상한(cap), 데미지 파이프라인 순서(base→공격 스탯→스킬→크리→방어→저항→최소 데미지→반올림, 랜덤은 1번만), 스탯→확률 변환(stat/(stat+K) 체감 수익, 선형+상한, K 고르기), 확률 보정 PRD(P(n)=C×n, 이분법으로 C 계산)와 일반 랜덤·백(shuffle) 비교, 방어 공식(차감형 vs 100/(100+armor))과 크리 상호작용, 시드 RandomNumberGenerator 재현성, 몬테카를로 밸런스 검증과 헤드리스 회귀 테스트, 크리 플래그 결과 구조체로 combat-impact 연출 연결, 숫자의 데이터화(Resource/JSON), 속성 약점·브레이크(실드 포인트, 약점 ×1.3/브레이크 ×2.0), 턴 순서(라운드제·CTB·ATB, 속도 공식, 턴 순서 미리보기), 상태이상 확률·저항·지속·DoT, 경험치 곡선과 적 경험치 역산, TTK(처치 타수) 기반 적 HP·공격력, 장비 스탯 예산. 실행 가능한 GDScript와 자체 테스트 포함. Use when 사용자가 "치명타 확률", "크리티컬", "크리 데미지", "데미지 공식", "방어력 공식", "확률 보정", "연속 불운", "크리 안 뜸", "크리 몰빵", "밸런스 시뮬레이션", "몬테카를로", "crit chance", "damage formula", "pseudo-random", "PRD", "RNG 시드", "약점", "속성 상성", "브레이크", "실드 포인트", "턴 순서", "속도 스탯", "CTB", "ATB", "상태이상 확률", "독 데미지", "스턴 저항", "경험치 곡선", "레벨 곡선", "레벨업 필요 경험치", "적 HP", "TTK", "몇 대에 죽", "스탯 예산", "장비 밸런스"를 말할 때. 타격 연출은 combat-impact, 데미지 숫자 UI는 game-ui-design 스킬과 함께 쓴다.
 ---
 
 # 전투 숫자 설계 (Combat Math)
 
-> Verification: 2026-12-08 Godot 4.7.2(headless)로 `scripts/test_crit_math.gd` 실행 — 9개 체크 전부 PASS, exit 0 (PRD 발동률 p=0.1/0.25/0.5 ±0.5%p, p=0.25 최장 가뭄 PRD 10 vs 일반 35, 기대 데미지 공식 vs 시뮬레이션 1% 이내, 최소 데미지 ≥ 1, 확률 clamp/cap, 파이프라인 순서). 공식 산술은 직접 계산·시뮬레이션으로 확인. 외부 게임의 사례와 "권장 수치"는 ⚠ 표시(기억·관행 기반).
+> Verification: 2026-12-08 Godot 4.7.2(headless)로 `scripts/test_crit_math.gd` 실행 — 9개 체크 전부 PASS, exit 0 (PRD 발동률 p=0.1/0.25/0.5 ±0.5%p, p=0.25 최장 가뭄 PRD 10 vs 일반 35, 기대 데미지 공식 vs 시뮬레이션 1% 이내, 최소 데미지 ≥ 1, 확률 clamp/cap, 파이프라인 순서). 공식 산술은 직접 계산·시뮬레이션으로 확인. 외부 게임의 사례와 "권장 수치"는 ⚠ 표시(기억·관행 기반). 2026-12-10 추가분(10장, 04·05 문서, `scripts/battle_systems.gd`·`test_battle_systems.gd`)은 **Godot 실행 검증 안 함**: gdparse 구문 검사 통과 + 테스트 기대값을 Python 이식으로 검산. 외부 게임 수치는 WebSearch 요약으로만 확인 → [99](references/99-uncertainties.md).
 
 결과물: 치명타가 **이해 가능한 숫자**(툴팁의 20%가 정말 20%)이고, 연속 불운/연속 행운이 통제되고, 시드를 주면 재현되고, 밸런스를 바꾸면 **테스트가 먼저 알려 주는** 전투 계산.
 
@@ -28,6 +28,12 @@ description: 전투 숫자(치명타 중심)를 설계하고 Godot 4에 구현�
 | 이펙트 옵션을 끄니 전투 결과가 바뀜 | 연출이 로직 RNG를 소비 | 02 문서 2.4, [03](references/03-verification-and-data.md) 3.3 |
 | 데미지 0 / 음수 | min_damage 단계 없음, 순서 오류 | 아래 파이프라인 |
 | 밸런스 수정 후 어디가 깨졌는지 모름 | 회귀 테스트 없음 | 03 문서 3.1, 3.2 |
+| 브레이크 쓰면 보스가 순식간에 죽음 / 영구 브레이크 | HP 예산에 브레이크 주기 배율 누락, 회복 규칙 없음 | [04](references/04-weakness-break-turn-order.md) 4.2 |
+| 속도 스탯이 사기 / 속도 차이가 체감 안 됨 | CTB에서 속도는 행동 횟수에 선형 / delay 양자화 | 04 문서 4.3 |
+| 턴 순서 UI와 실제 순서가 다름 | 미리보기가 실제 카운터·RNG를 소비, 동률 규칙 없음 | 04 문서 4.3 |
+| 상태이상이 보스에 전부 면역 / 무한 스턴 | 이진 면역, 재적용 감쇠 없음 | [05](references/05-status-progression-ttk.md) 5.1, 5.2 |
+| 잡몹전이 지루하게 김 / 레벨업이 너무 빠름·느림 | 스탯부터 정하고 TTK·처치 수 목표가 없음 | 05 문서 5.3, 5.4 |
+| 공격력 +10% 장비가 체감 0 | 타수 브레이크포인트를 못 넘음 | 05 문서 5.4 |
 
 ## 1. 기대 데미지
 
@@ -142,6 +148,22 @@ class_name CombatTuning extends Resource
 ```
 - 전역 튜닝(cap, K, 방어 상수)과 개별 데이터(스킬 배율, 무기 기본값)를 분리. JSON도 같은 키로 가능. 로드 시 범위 검증(p/cap 0..1, m ≥ 1, K > 0). ⚠ 스니펫은 실행 확인 안 함. 상세 03 문서 3.4.
 
+## 10. 전투 시스템 확장 (약점·턴 순서·상태이상·성장)
+
+[scripts/battle_systems.gd](scripts/battle_systems.gd) — 전부 static, `resolve()`는 그대로 쓰고 배율만 넘긴다. 테스트: [scripts/test_battle_systems.gd](scripts/test_battle_systems.gd)(9개 체크, 실행 명령은 7장과 같음).
+
+| 주제 | 핵심 숫자·규칙 | 함수 | 상세 |
+|---|---|---|---|
+| 약점/브레이크 | 약점 ×1.3, 브레이크 ×2.0(**덮어쓰기**, 곱 아님), 약점 히트당 실드 −1, 브레이크 = 남은 행동 + 다음 턴 상실. 배율은 저항 단계: `params["resist"] = 1 − mult` | `affinity_mult`, `affinity_as_resist`, `hit_shield`, `recover_shield` | 04 문서 4.1 |
+| 브레이크 주기 | 평균 배율 `(R_b(1+0.3w) + 2R_k)/(R_b+R_k)`, 예 1.43 → 적 HP에 곱한다. 회복 시 선행동 또는 실드 +1로 영구 브레이크 방지 | `break_cycle_mult` | 04 문서 4.2 |
+| 턴 순서 | 라운드제(속도=순서만, 키 = speed×(1±0.1)) / CTB(`delay = ceil(1000×rank/speed)`, 속도=행동 횟수, 난수 없음) / ATB(CTB+실시간). 동률은 (counter, speed, id). 미리보기는 복사본 | `round_order`, `ctb_delay`, `ctb_pick`, `ctb_preview` | 04 문서 4.3 |
+| 상태이상 | `base×(1+acc)×(1−res)`, 저항 ≥ 1 면역. 보스는 면역 대신 걸릴 때마다 통과율 ×0.5. % HP DoT는 보스 상한 | `status_chance`, `resist_after_hits` | 05 문서 5.1, 5.2 |
+| 경험치 | `round(base×L^2)`, 적 경험치 = 필요 경험치 / 레벨당 목표 처치 수(수작업 입력 금지) | `xp_to_next`, `enemy_xp` | 05 문서 5.3 |
+| TTK | 적 HP = 파티 라운드당 기대 피해 × 목표 라운드(잡몹 1.5~3, 보스 10~20 ⚠) × 브레이크 배율. 초반은 타수 `ceil(HP/피해)` 표로 | `hp_for_ttk`, `hits_to_kill` | 05 문서 5.4 |
+| 스탯 예산 | 스탯을 "기대 피해 +1%" 단가로 환산해 합 ≤ 예산. 크리 1%p ≈ 공격 0.45%(m 1.5, p 0.2), CTB 속도는 최고가 | — | 05 문서 5.5 |
+
+순서: **목표(라운드 수·처치 수)를 먼저 정하고 → 식으로 수치를 유도 → 03 문서의 시뮬레이션으로 확인.** 스탯 표부터 채우지 않는다.
+
 ## Troubleshooting
 - `class_name` 클래스를 못 찾음(헤드리스 테스트) → `preload("crit_roll.gd")` 상수로 불러온다(이 스킬이 쓰는 방식).
 - 헤드리스 테스트가 끝나지 않음 → 스크립트 오류. `timeout`으로 끊고 출력의 SCRIPT ERROR 확인. `quit()`을 호출했는지 확인.
@@ -153,9 +175,15 @@ class_name CombatTuning extends Resource
 - [references/01-crit-and-damage-formulas.md](references/01-crit-and-damage-formulas.md) — 용어, cap, 파이프라인, 스탯→확률, 방어 공식, DPS
 - [references/02-prd-and-seeded-rng.md](references/02-prd-and-seeded-rng.md) — PRD 유도·주의점, 세 방식 비교, 백 구현, 시드 설계
 - [references/03-verification-and-data.md](references/03-verification-and-data.md) — 몬테카를로, 회귀 테스트, 연출 연결, 데이터화
+- [references/04-weakness-break-turn-order.md](references/04-weakness-break-turn-order.md) — 약점·브레이크 수치와 주기 설계, 라운드제/CTB/ATB
+- [references/05-status-progression-ttk.md](references/05-status-progression-ttk.md) — 상태이상, 경험치 곡선, TTK, 장비 스탯 예산
+- [references/99-uncertainties.md](references/99-uncertainties.md) — 실행·출처 미확인 목록
 - 연출: combat-impact(타격감 티어·히트스톱), game-ui-design(데미지 숫자 UI) 스킬
 
 ## 확인 못 한 것 ⚠
-- Warcraft III/Dota 2 PRD 사용, LoL 방어 공식, cap 0.75~0.8 권장은 기억·관행 기반(출처 URL 미확인).
-- 크리 배율 m의 권장 범위(1.5~2.0 등)는 설계 관행이며 검증 대상이 아님.
-- `--path`로 프로젝트와 함께 돌리는 테스트, Resource/JSON 로더 스니펫, p가 자주 바뀔 때 C 재계산 시 n 유지 변형은 실행 확인 안 함.
+- 10장 스크립트는 Godot에서 실행하지 않았다(구문 검사 + Python 검산만). 처음 쓸 때 테스트를 한 번 돌린다.
+- 외부 게임 수치(옥토패스 배율, FFX CTB, PRD 사용 사례, LoL 방어 공식)는 요약·기억 기반, ⚠ 권장 수치는 설계 출발값. 전체 목록은 [99](references/99-uncertainties.md).
+- `--path` 테스트, Resource/JSON 로더 스니펫, n 유지 PRD 변형은 실행 확인 안 함.
+
+## Source
+실제 읽은 것은 WebSearch 결과 요약뿐이다(이 세션에서 원문 fetch 불가). URL은 04·05 문서 끝의 Source 절.

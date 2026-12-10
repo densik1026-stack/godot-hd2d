@@ -75,10 +75,11 @@ func _step() -> void:
 ```gdscript
 # 오토로드에서: 트리에 들어오는 모든 버튼에 연결
 func _ready() -> void:
-	get_tree().node_added.connect(func(n: Node) -> void:
-		if n is BaseButton:
-			n.pressed.connect(Audio.play_ui.bind(confirm_sfx))
-			n.focus_entered.connect(_on_focus.bind(n)))
+	get_tree().node_added.connect(_on_node_added)
+func _on_node_added(n: Node) -> void:
+	if n is BaseButton:
+		n.pressed.connect(Audio.play_ui.bind(confirm_sfx))
+		n.focus_entered.connect(_on_focus.bind(n))
 func _on_focus(_n: Control) -> void:
 	if Input.is_action_pressed("ui_up") or Input.is_action_pressed("ui_down") \
 			or Input.is_action_pressed("ui_left") or Input.is_action_pressed("ui_right"):
@@ -92,7 +93,7 @@ func _on_focus(_n: Control) -> void:
 - **대사와 전투를 음악으로 잇는다.** 옥토패스 트래블러는 보스전 직전 이벤트에 캐릭터별 인트로곡("Battle Extend")을 깔고, 플레이어가 텍스트를 넘기는 타이밍에 보스곡으로 끊김 없이 넘어간다. 작곡가는 3D 액션 게임의 매끄러운 전환을 턴제 RPG에 가져오려 했다고 말했다. 전환 시점을 플레이어가 정하므로 음악이 상호작용 요소가 된다 [N] → 구현은 02 문서 2.3
 - 전환 뒤의 전투곡이 강한 도입부를 갖고 있으면 전환 자체에서 고조를 만들 필요가 없다 [N]
 - 승리에는 팡파레. 파이널 판타지는 첫 10편 동안 전투 승리마다 같은 팡파레를 울렸다(Wikipedia "Music of the Final Fantasy series") → 팡파레는 시리즈의 서명이 될 만큼 자주 들린다. 3~6초 안에 끝나고 결과 루프로 넘어가게 ⚠
-- 레트로를 "재현"하는 것이 목표가 아니다. 듣기 좋은 것이 목표다(Sea of Stars 작곡 인터뷰 요지) [F]
+- 레트로를 "재현"하는 것이 목표가 아니다. 듣기 좋은 것이 목표다(Sea of Stars 사운드트랙 인터뷰, Game Informer — 검색 요약으로만 확인)
 - 반복 재생되는 소리는 에셋과 파라미터를 랜덤화한다 [U]
 
 추론(⚠ 전부 우리 판단, 출처 없음):
@@ -108,7 +109,7 @@ func _on_focus(_n: Control) -> void:
 ## 3.4 점검 목록 (소리를 실제로 듣고)
 코드가 `play()`를 불렀다는 것은 소리가 좋다는 증거가 아니다. 보고할 때는 "라우팅 확인 / 재생 명령 확인 / 출력 녹음·분석 / 직접 청취"를 구분해 적는다(bettermakegame의 audio-haptics 문서와 같은 기준).
 
-- [ ] 버스 5개가 있고 모든 플레이어의 `bus`가 Master가 아니다 (`grep -L 'bus = '`로 .tscn 점검)
+- [ ] 버스 5개가 있고 모든 플레이어의 `bus`가 Master가 아니다 (.tscn에서 `AudioStreamPlayer` 노드에 `bus = ` 줄이 없으면 Master다)
 - [ ] BGM 음소거 상태로 5분 플레이: 무음 구간(소리 없는 행동)이 없는가
 - [ ] SFX 음소거 상태로 전투: 음악만으로 어색한 전환이 없는가
 - [ ] 같은 스킬 10연속: 기계적 반복이 들리는가(Randomizer), 음악이 계속 눌려 있는가(덕킹 release)
