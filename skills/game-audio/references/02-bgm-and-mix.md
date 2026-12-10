@@ -52,9 +52,8 @@ pb.switch_to_clip_by_name(&"battle")         # 또는 switch_to_clip(index)
 | 마지막 적 처치 | 전투곡을 **즉시** 끊고 팡파레(비루프) → 결과 화면 루프. 처치 연출의 히트스톱이 끝난 직후 시작 | `Audio.play_jingle(fanfare, result_loop)` |
 | 결과 화면 닫기 | 필드곡이 **끊겼던 위치에서** 1~1.5초 페이드 인. 처음부터 다시 틀면 짧은 전투가 잦을 때 곡 앞 10초만 듣게 된다 | `Audio.pop_bgm(1.5)` |
 | 전멸 | 전투곡 2~3초 페이드 아웃 → 정적 1초 → 게임오버 곡 | `play_bgm(null, 2.5)` 후 타이머 |
-| 여관·레벨업 | 짧은 징글 후 원래 곡으로 복귀 | `Audio.play_jingle(inn)` (then 없음 → pop) — 호출 전에 `push_bgm` 필요 없음: 아래 주의 |
+| 여관·레벨업 | 짧은 징글 후 원래 곡이 끊긴 위치에서 복귀 | `Audio.play_jingle(inn)` (`then` 없음 → 스스로 push 후 끝나면 pop) |
 
-- 주의: `play_jingle(j)`를 `then` 없이 쓰려면 직전에 `push_bgm(j)` 대신 **스택에 현재 곡을 올려 둔 상태**여야 한다. 전투가 아닌 곳(여관)에서는 `Audio.push_bgm(inn_jingle, 0.3)` 후 `finished` 대신 `await get_tree().create_timer(길이).timeout; Audio.pop_bgm()`이 가장 단순하다
 - 보스곡 도입부가 스스로 충분히 강하면 전환 순간에 별도 고조 장치가 필요 없다 [N]. 반대로 일반 전투곡도 **첫 1초 안에 훅**이 있어야 한다 — 수백 번 듣는 구간이다 ⚠
 - 인카운터 효과음(화면 전환 휙)은 SFX 버스. 전투곡 첫 박과 겹치지 않게 전투곡 시작을 화면 전환 길이만큼 늦추거나, 효과음을 전투곡 인트로에 미리 섞는다 ⚠
 - combat-impact의 히트스톱은 `Engine.time_scale`을 낮춘다. 오디오 재생 속도는 그 영향을 받지 않지만 **Tween 페이드는 멈춘다** ⚠ → 피니셔 순간에 BGM 페이드를 시작하지 말고 히트스톱이 끝난 뒤에

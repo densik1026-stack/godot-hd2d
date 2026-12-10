@@ -21,9 +21,9 @@
 # 세로 목록을 순환으로 잇는다. ⚠ 실행 안 함
 static func wire_vertical(items: Array[Control], wrap := true) -> void:
     for i in items.size():
-        var c := items[i]
-        var up := items[i - 1] if (i > 0 or wrap) else c
-        var down := items[(i + 1) % items.size()] if (i < items.size() - 1 or wrap) else c
+        var c: Control = items[i]
+        var up: Control = items[i - 1] if (i > 0 or wrap) else c
+        var down: Control = items[(i + 1) % items.size()] if (i < items.size() - 1 or wrap) else c
         c.focus_neighbor_top = c.get_path_to(up)
         c.focus_neighbor_bottom = c.get_path_to(down)
         c.focus_neighbor_left = c.get_path()     # 좌우로는 새지 않는다

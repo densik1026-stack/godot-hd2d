@@ -122,9 +122,13 @@ func pop_bgm(fade := 1.5) -> void:
 	play_bgm(saved[0], fade, saved[1])
 
 
-## Non-looping jingle (victory fanfare, inn, level up). When it ends, `then` plays; with no `then`, pop_bgm() runs.
+## Non-looping jingle. With `then` (victory fanfare -> result loop) the stack is untouched, so a later pop_bgm()
+## still returns to the field track. Without `then` (inn, level up) the current track resumes when the jingle ends.
 func play_jingle(jingle: AudioStream, then: AudioStream = null) -> void:
-	play_bgm(jingle, 0.1)
+	if then:
+		play_bgm(jingle, 0.1)
+	else:
+		push_bgm(jingle, 0.1)
 	var p := _bgm[_cur]
 	p.finished.connect(_jingle_done.bind(p, jingle, then), CONNECT_ONE_SHOT)
 

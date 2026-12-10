@@ -49,7 +49,7 @@ var _last_focus := {}                    # 패널 -> 마지막 포커스 노드
 
 func push(panel: Control, first: Control) -> void:
     if not _stack.is_empty():
-        var cur := _stack.back()
+        var cur: Control = _stack.back()
         _last_focus[cur] = get_viewport().gui_get_focus_owner()
         cur.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED  # 4.5+: 아래 패널로 포커스가 새지 않게
     _stack.push_back(panel)
@@ -59,8 +59,8 @@ func push(panel: Control, first: Control) -> void:
 func pop() -> void:
     if _stack.size() <= 1:
         return
-    _stack.pop_back().hide()             # 숨기면 포커스가 사라진다 → 아래에서 되돌린다
-    var cur := _stack.back()
+    (_stack.pop_back() as Control).hide()   # 숨기면 포커스가 사라진다 → 아래에서 되돌린다
+    var cur: Control = _stack.back()
     cur.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
     (_last_focus.get(cur) as Control).grab_focus.call_deferred()
 
