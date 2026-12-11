@@ -8,7 +8,7 @@
 --start/--end/--fps: 구간을 촘촘히 뽑는다(동작·타이밍 분석).
 필요: ffmpeg, ffprobe. URL이면 yt-dlp도.
 """
-import argparse, glob, os, re, subprocess, sys, tempfile
+import argparse, glob, os, re, subprocess, sys, tempfile, time
 
 
 def run(cmd, check=True):
@@ -43,9 +43,14 @@ def fetch(url, out):
     vids = [f for f in glob.glob(os.path.join(out, "video.*")) if not f.endswith(".vtt")]
     if not vids:
         # 영상은 막혀도 자막은 받아지는 때가 있다. 자막이라도 남긴다
-        run(["yt-dlp", "-q", "--no-playlist", "--skip-download", "--write-subs", "--write-auto-subs",
-             "--sub-langs", "ko,en.*", "--sub-format", "vtt", "-o", os.path.join(out, "video.%(ext)s"), url], check=False)
-        subs = glob.glob(os.path.join(out, "*.vtt"))
+        subs = []
+        for _ in range(3):   # 같은 요청이 한 번은 거부되고 다음엔 되는 일이 있다
+            run(["yt-dlp", "-q", "--no-playlist", "--skip-download", "--write-subs", "--write-auto-subs",
+                 "--sub-langs", "ko,en.*", "--sub-format", "vtt", "-o", os.path.join(out, "video.%(ext)s"), url], check=False)
+            subs = glob.glob(os.path.join(out, "*.vtt"))
+            if subs:
+                break
+            time.sleep(8)
         for vtt in subs:
             txt = os.path.splitext(vtt)[0] + ".txt"
             open(txt, "w", encoding="utf-8").write(vtt_to_text(open(vtt, encoding="utf-8").read()))
