@@ -26,6 +26,7 @@ description: 명령어 하나로 Godot 4 HD-2D 게임 전체를 검사한다 —
 - `project.godot`: 렌더러, 해상도·스트레치, 입력 매핑
 - 씬·스크립트·셰이더 목록과 줄 수, WorldEnvironment·Camera3D·라이트 노드 위치
 - 화면에 나오는 문자열 전부(`text =`, `Label`, `Label3D`, 대화 데이터)와 파일:줄
+- Godot 실행 파일이 있으면 game-playtest의 `playtest.py <프로젝트> --inspect`와 `{"monkey": 20}` 계획을 한 번 돌려 `report.md`를 첨부(실행 중 오류·충돌 수집)
 - 테스트가 있으면(`tests/`) 실행 명령과 결과. Godot 실행 시 반드시 `timeout`을 건다(스크립트 오류 시 멈춤)
 - 결과는 `game-check-out/inventory.md` 한 파일로
 

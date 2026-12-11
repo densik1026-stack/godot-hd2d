@@ -7,7 +7,7 @@ description: 영상을 Claude가 직접 본다 — YouTube 등 URL이나 로컬 
 
 > Verification: `python3 scripts/watch.py --selftest` 통과(2026-12-10, ffmpeg 합성 영상으로 훑어보기·구간 확대·자막 변환 확인, 시트의 시간 라벨을 눈으로 대조). 실제 YouTube 다운로드는 클라우드 세션에서 봇 차단으로 실패함(아래 "받지 못할 때").
 
-Claude는 영상을 재생하지 못한다. 대신 프레임을 격자 한 장으로 붙인 시트를 Read로 본다. 시트 한 장 = 12프레임, 각 프레임 왼쪽 위에 영상 시각이 찍힌다.
+Claude는 영상을 재생하지 못한다. 대신 프레임을 격자 한 장으로 붙인 시트를 Read로 본다. 시트 한 장 = 12프레임, 각 프레임 왼쪽 위에 그 프레임의 실제 영상 시각이 찍힌다.
 
 필요: `ffmpeg`, `ffprobe`, URL이면 `yt-dlp`(`pip install yt-dlp`).
 

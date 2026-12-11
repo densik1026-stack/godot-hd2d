@@ -58,9 +58,11 @@ def sheets(video, out, start, end, fps, cols, rows, width):
     for old in glob.glob(os.path.join(out, "sheet_*.jpg")):
         os.remove(old)
     for lab in (label, ""):  # drawtext가 안 되는 ffmpeg면 라벨 없이 다시
-        vf = f"fps={fps},scale={width}:-2{lab},tile={cols}x{rows}"
+        # fps 필터는 가까운 프레임으로 반올림해 라벨이 간격의 절반까지 어긋난다. select 는 실제 프레임 시각을 그대로 둔다
+        pick = f"select='isnan(prev_selected_t)+gte(t-prev_selected_t\\,{1 / fps - 0.001:.4f})'"
+        vf = f"{pick},scale={width}:-2{lab},tile={cols}x{rows}"
         p = run(["ffmpeg", "-v", "error", "-y", "-ss", str(start), "-to", str(end), "-i", video,
-                 "-vf", vf, "-q:v", "3", os.path.join(out, "sheet_%03d.jpg")], check=False)
+                 "-vf", vf, "-fps_mode", "vfr", "-q:v", "3", os.path.join(out, "sheet_%03d.jpg")], check=False)
         if p.returncode == 0:
             break
     else:
