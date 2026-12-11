@@ -42,7 +42,16 @@ def fetch(url, out):
              "-o", os.path.join(out, "video.%(ext)s"), url], check=False)
     vids = [f for f in glob.glob(os.path.join(out, "video.*")) if not f.endswith(".vtt")]
     if not vids:
-        sys.exit("영상을 받지 못했다. 우회하지 말고 SKILL.md의 '받지 못할 때'를 따른다.\n"
+        # 영상은 막혀도 자막은 받아지는 때가 있다. 자막이라도 남긴다
+        run(["yt-dlp", "-q", "--no-playlist", "--skip-download", "--write-subs", "--write-auto-subs",
+             "--sub-langs", "ko,en.*", "--sub-format", "vtt", "-o", os.path.join(out, "video.%(ext)s"), url], check=False)
+        subs = glob.glob(os.path.join(out, "*.vtt"))
+        for vtt in subs:
+            txt = os.path.splitext(vtt)[0] + ".txt"
+            open(txt, "w", encoding="utf-8").write(vtt_to_text(open(vtt, encoding="utf-8").read()))
+            print("자막:", txt)
+        sys.exit(("영상은 받지 못하고 자막만 받았다. 화면은 못 본 것이다: '자막만 확인'으로 적는다.\n" if subs else
+                  "영상을 받지 못했다. 우회하지 말고 SKILL.md의 '받지 못할 때'를 따른다.\n")
                  + r.stderr.strip()[-600:])
     return vids[0]
 

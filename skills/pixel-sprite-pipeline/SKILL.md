@@ -29,6 +29,7 @@ description: PixelLab(api.pixellab.ai)로 만든 AI 픽셀 스프라이트를 Go
 | 5 | 애니메이션: `animate-character` + `target_palette.colors`. idle·walk 먼저, 방향마다 같은 프레임 수(`keep_first_frame` 통일) | 01 문서 1.7 |
 | 6 | ZIP 내려받기 → 묶음마다 `sprite_post.py --palette … --canvas …`(PixelLab 피벗은 칸 중심이라 발 기준으로 다시 올림) | 01 문서 1.7, 02 문서 2.7 |
 | 7 | 결함표로 검수, 버릴지 고칠지 결정 | [04](references/04-defects-checklist.md) |
+| — | PixelLab이 못 하는 곳(이펙트, 가진 그림을 도트로, 부위 리그)에 쓸 오픈소스: PixelOE·pixelfx·sprite-gen·agent-sprite-forge·codixel | [05](references/05-open-source-tools.md) |
 | 8 | Godot 임포트 설정, SpriteFrames 생성, 프레임 길이 입력 | [03](references/03-godot-import.md) |
 | 9 | 게임 속도로 재생해 확인 | 03 문서 3.6 |
 
