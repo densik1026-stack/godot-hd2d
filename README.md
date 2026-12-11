@@ -26,6 +26,22 @@ Godot 4(Forward+)에서 HD-2D 씬(3D 월드 위 2D 픽셀 캐릭터, GridMap 레
 
 1.10.0에서 **pixel-outline** 스킬이 추가됐다(Godot 4.7.2 창 모드 자체 테스트 40/40 통과): 건물·소품 픽셀 테두리. 깊이/노멀 후처리 외곽선과 볼록 모서리 하이라이트, selout 색 규칙(검은 선 대신 한 단계 어두운 색), 먼 바닥 가짜 선 제거(깊이 비례 임계값), 원근·직교 카메라, stencil로 건물만 켜기(캐릭터 무변경), Sprite3D 텍셀 외곽선. GPU 비용 약 +0.1~0.2ms(720p)
 
+1.11.0에서 스킬 네 개가 추가되고 기존 스킬 열 개가 보강됐다(글 자료 조사 기반. 이번에는 영상을 보지 못했다 — 클라우드에서 YouTube가 막힘):
+- **game-audio** — 오디오 버스, 효과음 변주·동시 재생, BGM 전환(전투 진입·승리·복귀), 덕킹, 리버브 구역, 음량 기준, 오디오 매니저 스크립트
+- **level-design** — 고정 카메라 맵 가독성, 마을·던전·필드 구조, 조우·세이브 간격, 맵 크기 계산기·던전 그래프 검사기(Python), 씬 전환 스크립트
+- **pixel-sprite-pipeline** — PixelLab API(공식 스펙 대조) → 후처리(`sprite_post.py`: 팔레트 통일·외톨이 픽셀·발 기준 정렬) → Godot 임포트 → 검수표
+- **watch-video** — 영상 URL·파일을 시간표시 프레임 시트와 자막으로 바꿔 Claude가 직접 보고 타이밍을 잰다(YouTube는 PC에서, 클라우드에서는 파일로)
+- 보강: godot-hd2d(물·날씨·주야·정렬·4.4~4.7 버전 보정), combat-impact(실측 히트스톱 수치, `impact_fx.gd` 버그 3건 수정), character-animation(입력 버퍼·판정 동기화·픽셀 제작), game-polish(화면 전환·상호작용·팔레트), pixel-outline(가독성·버전 메모), game-ui-design(JRPG 화면·한글 픽셀 폰트·접근성·포커스), combat-math(약점/브레이크·턴 순서·상태이상·성장), godot-performance(셰이더 끊김·물리 보간·Jolt·파티클), game-check(오디오·맵·스프라이트 영역 추가)
+- `tests/smoke/run.sh <godot>` — 스킬 스크립트를 임시 프로젝트로 모아 돌리는 런타임 스모크 테스트(Godot 4.7.2 통과)
+
+1.12.0 — Godot 4.7.2 호환 검증과 **turn-battle** 스킬:
+- **turn-battle** — 라운드제(옥토패스형) 턴 전투 뼈대. 규칙 루프 `battle_loop.gd`가 수치(combat-math)·메뉴·연출과 분리돼 있어 헤드리스로 전투 전체를 테스트한다(4.7.2에서 10개 체크 통과: 시드 재현, 브레이크로 턴 상실, 복귀 시 선행동 등)
+- `tests/snippets/run.sh <godot>` — 스킬 문서의 GDScript 조각 58개를 전부 뽑아 4.7.2에서 컴파일. 엔진 API 오류 1건(`assert` 메시지에 NodePath)을 찾아 고쳤고 나머지는 통과(문맥이 없는 조각이라 타입을 모르는 변수의 멤버 호출은 검사되지 않는다)
+
+1.13.0 — **game-playtest**: Claude가 게임을 직접 돌려 본다. 입력 계획(JSON)을 게임에 넣어 조작하고, 엔진 녹화를 시간표시 프레임 시트로 바꿔 화면을 보고, 스크립트 오류·충돌·멈춤을 "어느 조작 직후, 영상 몇 초"로 묶은 보고서를 만든다. 무작위 입력(몽키) 포함, 게임 프로젝트는 고치지 않는다. Godot 4.7.2에서 자체 테스트 통과. watch-video의 프레임 시각 라벨도 정확해졌다(전에는 훑어보기에서 간격의 절반까지 어긋남).
+
+1.14.0 — 영상 자막에서 뽑은 두 가지: **game-work-rules**(AI와 게임 만들 때 작업 규칙 네 가지를 게임 프로젝트 CLAUDE.md에 넣는 스킬: 모르면 묻기, 동의부터 하지 않기, 직접 실행해 확인, 배운 점 기록)와 pixel-sprite-pipeline 05 문서(PixelLab 외 오픈소스 도구). watch-video는 영상이 막혀도 자막만 받아 남긴다(3회 재시도).
+
 ## 설치 (Claude 데스크톱 앱 Code 탭 / Claude Code)
 
 메시지 입력창에 입력:
@@ -49,5 +65,5 @@ Copy-Item -Recurse "$env:TEMP\godot-hd2d\skills\godot-hd2d" "$HOME\.claude\skill
 
 ## 주의
 
-- 실행 검증은 하지 않았다(Godot 없는 환경에서 작성). 확인하지 못한 값은 각 스킬의 `references/99-uncertainties.md`에 있다.
+- 스킬의 scripts/는 Godot 4.7.2에서 로드·스모크 테스트를 통과했지만(Compatibility 렌더러), 문서 속 코드 조각과 수치 대부분은 실행·화면 검증을 하지 않았다. 확인하지 못한 값은 각 스킬의 `references/99-uncertainties.md`에 있다.
 - `skills/godot-hd2d/scripts/vignette.gdshader`는 godotshaders.com의 "Color vignette"를 Godot 4용으로 고친 것이다. 원본 라이선스는 확인하지 않았다.

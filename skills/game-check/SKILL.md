@@ -1,6 +1,6 @@
 ---
 name: game-check
-description: 명령어 하나로 Godot 4 HD-2D 게임 전체를 검사한다 — 이 플러그인의 스킬 일곱 개(godot-hd2d 조명·포스트, game-ui-design, combat-impact, character-animation, game-polish, combat-math 전투 수치, godot-performance 성능)와 함께 담긴 kill-game-slop(AI 티·군더더기·잘못된 안내), bettermakegame(조작감·UI), game-vfx(이펙트)를 영역별 점검자로 돌리고, 영역 난이도를 자동 판단해 Haiku·Sonnet·Opus·Fable 서브에이전트에 나눠 맡기며, graphify 그래프와 ponytail 원칙으로 토큰을 아낀다. 기본은 보고만, --fix를 붙이면 확정 결함만 고친다. Use when 사용자가 "/game-check", "게임 전체 검사", "전체 점검", "한 번에 다 검사", "출시 전 점검", "퀄리티 검사 돌려줘"를 말할 때.
+description: 명령어 하나로 Godot 4 HD-2D 게임 전체를 검사한다 — 이 플러그인의 스킬 열 개(godot-hd2d 조명·포스트, game-ui-design, combat-impact, character-animation, game-polish, combat-math 전투 수치, godot-performance 성능, game-audio 오디오, level-design 맵 구성, pixel-sprite-pipeline 스프라이트)와 함께 담긴 kill-game-slop(AI 티·군더더기·잘못된 안내), bettermakegame(조작감·UI), game-vfx(이펙트)를 영역별 점검자로 돌리고, 영역 난이도를 자동 판단해 Haiku·Sonnet·Opus·Fable 서브에이전트에 나눠 맡기며, graphify 그래프와 ponytail 원칙으로 토큰을 아낀다. 기본은 보고만, --fix를 붙이면 확정 결함만 고친다. Use when 사용자가 "/game-check", "게임 전체 검사", "전체 점검", "한 번에 다 검사", "출시 전 점검", "퀄리티 검사 돌려줘"를 말할 때.
 ---
 
 # 게임 전체 검사 (한 번에)
@@ -26,6 +26,7 @@ description: 명령어 하나로 Godot 4 HD-2D 게임 전체를 검사한다 —
 - `project.godot`: 렌더러, 해상도·스트레치, 입력 매핑
 - 씬·스크립트·셰이더 목록과 줄 수, WorldEnvironment·Camera3D·라이트 노드 위치
 - 화면에 나오는 문자열 전부(`text =`, `Label`, `Label3D`, 대화 데이터)와 파일:줄
+- Godot 실행 파일이 있으면 game-playtest의 `playtest.py <프로젝트> --inspect`와 `{"monkey": 20}` 계획을 한 번 돌려 `report.md`를 첨부(실행 중 오류·충돌 수집)
 - 테스트가 있으면(`tests/`) 실행 명령과 결과. Godot 실행 시 반드시 `timeout`을 건다(스크립트 오류 시 멈춤)
 - 결과는 `game-check-out/inventory.md` 한 파일로
 
@@ -43,7 +44,10 @@ description: 명령어 하나로 Godot 4 HD-2D 게임 전체를 검사한다 —
 | F 타격감·이펙트 | T1 → opus | combat-impact, game-vfx(있으면) | 히트스톱·흔들림·플래시 강도 단계, 텔레그래프 가독성, 이펙트 정리(취소·씬 종료) |
 | H 전투 수치 | T2 → sonnet high | combat-math | 치명타 확률·배율·상한, 파이프라인 순서(랜덤 1회), 전역 randf 사용, 연속 불운(PRD 필요 여부), 숫자가 데이터로 분리됐는지. 있으면 `scripts/test_crit_math.gd` 방식 시뮬레이션 |
 | I 성능 | T2 → sonnet high | godot-performance | 창 모드로 `perf_probe` 측정(헤드리스 수치 금지), 프레임 p95, draw call, 그림자 라이트 수, 상시 `_process`. 룩을 깎는 제안은 "선택 제안"으로만 |
-| G 종합 판단 | T0 → fable | A~I 결과 전부 | 영역 간 충돌(예: "금빛은 길에만" 규칙 vs 이펙트), 우선순위, 고칠 순서 |
+| J 오디오 | T3 → sonnet medium | game-audio | 버스 구성(Master/BGM/SFX/UI), 같은 효과음 반복 변주, 동시 재생 상한, BGM 전환·루프 지점, 볼륨 저장 |
+| K 맵 구성 | T1 → opus | level-design | 도착 화면 3초 테스트, 문·계단 방향, 전경 가림, 길 안내, 세이브·조우 간격. 있으면 `dungeon_graph.py`·`level_budget.py` |
+| L 스프라이트 | T3 → sonnet medium | pixel-sprite-pipeline | `sprite_post.py --check`로 반투명·색 흔들림·기준선, 임포트 설정(Nearest·밉맵 끔), `pixel_size` 통일 |
+| G 종합 판단 | T0 → fable | A~L 결과 전부 | 영역 간 충돌(예: "금빛은 길에만" 규칙 vs 이펙트), 우선순위, 고칠 순서 |
 
 ### 난이도 자동 판단 (영역마다, 띄우기 전에 즉시)
 

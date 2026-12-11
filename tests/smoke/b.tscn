@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://level-design/level.gd" id="1"]
+[node name="B" type="Node3D" node_paths=PackedStringArray("player")]
+script = ExtResource("1")
+player = NodePath("Player")
+[node name="Player" type="Node3D" parent="."]
+[node name="other" type="Marker3D" parent="." groups=["spawn"]]
+[node name="from_a" type="Marker3D" parent="." groups=["spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 7)

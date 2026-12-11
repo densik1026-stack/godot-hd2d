@@ -37,6 +37,7 @@ func freeze(crit: bool, finisher: bool) -> void:
 	Engine.time_scale = 1.0
 ```
 - ❌ `create_timer`의 마지막 `true`(ignore_time_scale)를 빼면 게임이 영원히 멈춘다 I1 [t=0:01:33]
+- ❌ 이 코드는 스톱 중에 다시 불리면 먼저 건 타이머가 뒤의 스톱을 끊는다. 연타 스킬에는 impact_fx.gd의 `hit_stop`(끝 시각 연장)을 쓴다. 실제 게임의 프레임 수는 04 문서 4.1
 - 모드 두 가지 I3 [t=0:09:25] [t=0:10:06]:
   - **고정(Freeze Frame)**: 확실한 끊김. 데모 0.3초
   - **곡선 회복(Gradual Recovery)**: 시간을 0 근처로 떨어뜨렸다가 곡선(Bounce 등)으로 1까지 회복. 0.5초. 많은 게임이 쓰는 부드러운 방식

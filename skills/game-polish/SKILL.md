@@ -1,11 +1,11 @@
 ---
 name: game-polish
-description: 아트 방향은 좋은데 "디테일이 부족한" 게임을 출시 품질로 끌어올린다 — 게임만의 분위기(정체성) 먼저 정하기, 폴리시 범위와 우선순위(확실한 것은 지금 최종 품질로), 마감 5패스(깊이·빛·생기·단일 팔레트·손맛)와 before/after 비교, 정지 테스트, 앰비언트 파티클 층, 바람 흔들림(셰이더 vs 손 애니메이션), 물, 움직임 예산, 월드 반응, 세트 드레싱(Large/Medium/Fine 패스, 밀도·크기 그라디언트, 거주자 이야기 소품, 클러스터, 직선 죽이기, 접지 풀, 반복 깨기), 픽셀 디테일(RotSprite, sharpen, 디더, 웅덩이 반사, 정수 배율, 팔레트 잠금, 노멀맵+광원), 페이싱, 회귀 테스트. Godot 4 HD-2D 적용 포함. Use when 사용자가 "퀄리티 올리기", "폴리싱", "디테일 부족", "장면이 죽어 보여", "그래픽 디테일", "분위기", "세트 드레싱", "소품 배치", "환경이 밋밋해", "생기", "출시 전 다듬기"를 말할 때. 전투 타격감은 combat-impact, 캐릭터 모션은 character-animation, 조명·포스트 수치는 godot-hd2d 스킬과 함께 쓴다.
+description: 아트 방향은 좋은데 "디테일이 부족한" 게임을 출시 품질로 끌어올린다 — 게임만의 분위기(정체성) 먼저 정하기, 폴리시 범위와 우선순위(확실한 것은 지금 최종 품질로), 마감 5패스(깊이·빛·생기·단일 팔레트·손맛)와 before/after 비교, 정지 테스트, 앰비언트 파티클 층, 바람 흔들림(셰이더 vs 손 애니메이션), 물, 움직임 예산, 월드 반응, 세트 드레싱(Large/Medium/Fine 패스, 밀도·크기 그라디언트, 거주자 이야기 소품, 클러스터, 직선 죽이기, 접지 풀, 반복 깨기), 픽셀 디테일(RotSprite, sharpen, 디더, 웅덩이 반사, 정수 배율, 팔레트 잠금, 노멀맵+광원), 페이싱, 회귀 테스트, 화면 전환(페이드·아이리스 오토로드, 길이·입력 잠금·로딩 숨김), 상호작용 대상 피드백(거리 안 하나만 하이라이트, 프롬프트, 거부 반응), 팔레트 짜기(색 램프, hue shifting, 제한 팔레트, 흑백 값 검사로 캐릭터·배경 분리), 환경 스토리텔링(사건의 사슬, 날짜 통일). Godot 4 HD-2D 적용 포함. Use when 사용자가 "퀄리티 올리기", "폴리싱", "디테일 부족", "장면이 죽어 보여", "그래픽 디테일", "분위기", "세트 드레싱", "소품 배치", "환경이 밋밋해", "생기", "출시 전 다듬기", "화면 전환", "트랜지션", "페이드", "씬 넘어갈 때 뚝 끊겨", "상호작용 표시", "뭘 누를 수 있는지 모르겠어", "팔레트", "색이 탁해", "hue shift", "캐릭터가 배경에 묻혀", "환경 스토리텔링"을 말할 때. 전투 타격감은 combat-impact, 캐릭터 모션은 character-animation, 조명·포스트 수치는 godot-hd2d 스킬과 함께 쓴다.
 ---
 
 # 게임 폴리싱과 그래픽 디테일
 
-> Verification: not verified by execution (2026-12-08, 이 머신에 Godot 없음). 값은 영상 화면에서 옮겼다. ⚠ 표시는 영상 밖 추론이다.
+> Verification: not verified by execution (2026-12-08, 2026-12-10 보강 모두 이 머신에 Godot 없음). P# 값은 영상 화면에서 옮겼다. W# 값은 글 자료의 검색 요약에서 옮겼다(원문 미열람). ⚠ 표시는 출처 밖 추론이다. `scripts/scene_transition.gd`·`scene_wipe.gdshader`는 실행 안 함(마스크 식만 Python 확인). **2026-12-10 갱신**: Godot 4.7.2(xvfb, Compatibility 렌더러)에서 scripts/ 전체가 오류 없이 로드·컴파일됐고, `tests/smoke/run.sh` 런타임 스모크 통과 — `scripts/scene_transition.gd`·`scene_wipe.gdshader`(`Transition.through`). 문서 속 코드 조각과 Forward+ 전용 동작은 여전히 실행 검증 안 함.
 
 목표: 모두를 만족시키는 게임이 아니라, **사서 하는 사람에게 확실한 재미와 이 게임만의 분위기가 전해지는** 게임. 폴리시 작업은 모두 이 기준으로 넣고 뺀다.
 출처 영상 여섯 편: [P1] 2D 게임 마감 5패스, [P2] 게임에 생기 넣기(파티클·셰이더·애니메이션), [P3] 인디 폴리시 전략, [P4] 픽셀 팁 30, [P5] Quixel 세트 드레싱, [P6] 게임 필의 과학(페이싱).
@@ -32,6 +32,11 @@ description: 아트 방향은 좋은데 "디테일이 부족한" 게임을 출�
 | 같은 바닥 타일이 반복됨 | 반복 깨기 없음 | 03 문서 3.8 |
 | 픽셀이 들쭉날쭉, 기울인 소품이 깨짐 | 비정수 배율, 기본 회전 | [references/04-pixel-detail.md](references/04-pixel-detail.md) 4.1 |
 | 새 에셋이 기존 아트와 따로 놂 | 팔레트 잠금 없음 | 04 문서 4.4 |
+| 씬이 뚝 끊겨 바뀜, 새 씬이 한 프레임 번쩍 보임, 전환 중 캐릭터가 움직임 | 공용 전환 없음, 덮기 전에 교체 | [references/05-transitions-interaction.md](references/05-transitions-interaction.md) 5.1, 5.2 |
+| 무엇을 누를 수 있는지 모름, 전부 반짝여서 산만 | 대상 피드백 규칙 없음 | 05 문서 5.4 |
+| 색이 탁하거나 분필 같음, 그림자가 회색 | 밝기만 바꾼 직선 램프 | [references/06-palette-color.md](references/06-palette-color.md) 6.1, 6.4 |
+| 캐릭터가 배경에 묻힘 | 값·채도 분리 없음 | 06 문서 6.3 (선은 pixel-outline 05) |
+| 소품은 많은데 아무 말도 안 함 | 사건·날짜 없음 | 03 문서 3.10 |
 | 어디부터 할지, 언제 멈출지 모름 | 폴리시 전략 없음 | [references/01-polish-strategy.md](references/01-polish-strategy.md) |
 
 ## 마감 5패스 (한 번에 하나씩, 매번 before/after)
@@ -58,6 +63,9 @@ description: 아트 방향은 좋은데 "디테일이 부족한" 게임을 출�
 - 직선을 죽인다. "아무리 강조해도 부족하다" P5 [t=0:08:24]
 - 소품은 이야기에서 나온다(직업 → 종류, 상태 → 흐트러짐) P5 [t=0:02:43]
 - 페이싱은 고요 → 전투 → 서사 → 고요 → 세트피스를 교차하고, 던전 안에서도 같은 모양으로 반복 P6 [t=0:19:20] [t=0:19:45]
+- 전환은 공용 오토로드 하나로, 가려진 뒤에 교체, 자주 쓰는 문일수록 짧게(0.2~0.3초) W1 W3
+- 상호작용 하이라이트는 거리 안의 대상 하나에만 W5 W6
+- 색 램프는 밝을수록 따뜻하게·어두울수록 차갑게, 칸당 색조 20° 이하 W9. 캐릭터 분리는 값 → 채도 → 선 순서, 흑백 스크린샷으로 검사 W14
 - 마지막에 처음부터 다시 돌며 엉뚱한 입력, 해상도 변경으로 두들긴다 P3 [t=0:08:15] [t=0:08:25]
 
 ## 빠른 시작: 맵 하나를 하루 안에 "살아 있게"
@@ -78,6 +86,11 @@ description: 아트 방향은 좋은데 "디테일이 부족한" 게임을 출�
 - 소품이 벽을 관통해 인공적 → 겹침을 최소로 P5 [t=0:03:42]
 - 폴리시가 끝나지 않음 → 타깃이 원하는 축(전투? 아트?)에 집중, 나머지는 기준선만 P3 [t=0:10:25]
 
+## 레퍼런스
+- [01 폴리시 전략](references/01-polish-strategy.md) · [02 살아 있는 세계](references/02-world-alive.md) · [03 세트 드레싱 + 환경 스토리텔링](references/03-set-dressing.md) · [04 픽셀 디테일](references/04-pixel-detail.md)
+- [05 화면 전환과 상호작용 피드백](references/05-transitions-interaction.md) — [scripts/scene_transition.gd](scripts/scene_transition.gd), [scripts/scene_wipe.gdshader](scripts/scene_wipe.gdshader)
+- [06 팔레트와 색](references/06-palette-color.md)
+
 ## Source
 - [P1] "How to Make Your 2D Game Look Good (Even If You Can't Draw)" — Ludo AI — https://www.youtube.com/watch?v=fLdvpvgbKn4 (3:00). 영어 원본 자막. Godot 2D 코드 화면. 약 2.6분 유용(일부 자사 도구 홍보)
 - [P2] "How to make your Game come to LIFE | Particle effects | Shaders | 2D Animations" — Nonsensical 2D — https://www.youtube.com/watch?v=L_ErJWjulC0 (10:54). 영어 원본 자막. 셰이더 코드 없음(원리만). 약 9.8분 유용
@@ -86,4 +99,24 @@ description: 아트 방향은 좋은데 "디테일이 부족한" 게임을 출�
 - [P5] "Part 5. Set Dressing: Medieval Game Environment in UE4" — Quixel — https://www.youtube.com/watch?v=ufoNrkv62go (15:24). 영어 자막. UE4 도구는 원리만 사용. 약 14분 유용
 - [P6] "The Art and Science of Game Feel" — The Game Overanalyser — https://www.youtube.com/watch?v=EDElfx2qo_M (22:24). 영어 원본 자막. 페이싱·필 프레임워크만 사용
 - 2026-12-08 video-to-skill로 추출, 컨택트 시트 전부 검토(P1 3, P2 16, P3 10, P4 27, P5 26, P6 22)
+- 글 자료(2026-12-10, **WebSearch 요약으로만 읽음 — 이 세션에서 원문 페이지는 열리지 않았다**):
+  - [W1] codingquests.io "Godot 4 Scene Transition Fade Tutorial" https://codingquests.io/blog/godot-4-scene-transitions-fade
+  - [W2] Rockslider "Video Design Tips" https://halo.bungie.org/misc/rockslider_video_design_tips.html
+  - [W3] Godot 포럼 "Fade Out Transition Glitch" https://forum.godotengine.org/t/fade-out-transition-glitch/136681
+  - [W4] DEV "How to add a loading screen with a progress bar in Godot 4" https://dev.to/saltmire/how-to-add-a-loading-screen-with-a-progress-bar-in-godot-4-3pi7
+  - [W5] Cattitude 데브로그 "Player Feedback" https://sarahmohr.itch.io/cattitude/devlog/376537/player-feedback, itch.io 플레이어 댓글 https://itch.io/post/11504082 https://itch.io/post/299302
+  - [W6] 이슈 티켓 https://github.com/GhazaGG/Ngecor/issues/77, https://github.com/moenarch-games/mmorpg/issues/1649
+  - [W7] Game Design Path "How to Design Feedback Signals for Your First Game" https://gamedesignpath.com/blog/how-to-design-feedback-signals-for-your-first-game/
+  - [W8] GameDev.net "Color Palettes"(Raymond Schlitter) https://gamedev.net/tutorials/visual-arts/color-palettes-r4964
+  - [W9] Slynyrd "Pixelblog 1 — Color Palettes" https://www.slynyrd.com/blog/2018/1/10/pixelblog-1-color-palettes
+  - [W10] ziva.sh 팔레트 생성기 설명 https://ziva.sh/tools/pixel-art-palette-generator
+  - [W11] the-pixel.art "Hue Shifting in Pixel Art" https://the-pixel.art/articles/hue-shifting-pixel-art-shading/, HaydenReeve 연구 노트 https://github.com/HaydenReeve/Aseprite-General-Scripts/blob/main/Compress%20Palette%20with%20Hue%20Shifting/research/02-hue-shifting-technique.md
+  - [W12] Aseprite 커뮤니티(Pixel Parmesan 비판 인용) https://community.aseprite.org/t/how-do-i-make-cohesive-color-palettes-on-aseprite/7983
+  - [W13] Lospec 팔레트 목록 https://lospec.com/palette-list
+  - [W14] sprite-ai.art "2D pixel art style guide" https://www.sprite-ai.art/blog/2d-pixel-art-style-guide
+  - [W15] toolify "Top Down Style Analysis & Tutorial" https://www.toolify.ai/gpts/master-the-art-of-pixel-art-top-down-style-analysis-tutorial-169581
+  - [W16] edukatesg "The Gold Standard of Pixel Art" https://edukatesg.com/portfolio/the-gold-standard-of-pixel-art-readable-sprites-intentional-clusters-clean-scaling/
+  - [W17] spritefy "How to Make a Pixel Art Character" https://spritefy.com/blog/how-to-make-a-pixel-art-character
+  - [W18] Harvey Smith·Matthias Worch, GDC 2010 "What Happened Here? Environmental Storytelling" 노트 https://www.worch.com/files/gdc/What_Happened_Here_Web_Notes.pdf, Nieman Storyboard 정리 https://niemanstoryboard.org/2011/01/14/harvey-smith-on-environmental-storytelling-and-embedding-narrative/
+  - [W19] gamedesign.gg "Environmental Storytelling in Level Design" https://gamedesign.gg/articles/environmental-storytelling-in-level-design/
 - 확인 못 한 것: [references/99-uncertainties.md](references/99-uncertainties.md)
