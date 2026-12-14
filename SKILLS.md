@@ -1,4 +1,4 @@
-# 스킬 목록 (v1.14.0, 20개)
+# 스킬 목록 (v1.15.0, 21개)
 
 스킬은 **말만 하면 자동으로 켜진다.** 이름을 외울 필요 없이 "이럴 때 말하기" 칸의 표현을 쓰면 된다.
 직접 부르려면 `/godot-hd2d:<스킬 이름>`.
@@ -17,7 +17,8 @@
 | 타격감 | [combat-impact](#combat-impact) |
 | 전투 숫자·밸런스 | [combat-math](#combat-math) |
 | 턴제 전투 뼈대 | [turn-battle](#turn-battle) |
-| 이펙트 | [game-vfx](#game-vfx) |
+| 픽셀 이펙트 (코드로 그려 시트로) | [pixel-fx](#pixel-fx) |
+| 부드러운 이펙트·파티클·셰이더 | [game-vfx](#game-vfx) |
 | 맵 설계 | [level-design](#level-design) |
 | 소리 | [game-audio](#game-audio) |
 | UI·HUD·메뉴 | [game-ui-design](#game-ui-design) |
@@ -64,6 +65,12 @@ PixelLab으로 만든 AI 스프라이트를 게임에 넣을 수 있게 만든�
 - **이럴 때 말하기:** "PixelLab", "스프라이트 생성", "8방향 스프라이트", "색이 깜빡여", "스프라이트가 흐려", "발 위치가 튀어"
 - **들어 있는 것:** `sprite_post.py`(후처리, 자체 테스트 포함)
 - **주의:** 생성은 돈이 든다. 생성 전에 비용을 알리고 승인을 받는다.
+
+### pixel-fx
+코드로 그리는 픽셀 이펙트를 만든다. 오픈소스 pixelfx(이펙트 244개)에서 고르거나 색을 바꾸거나 새로 써서, 스프라이트 시트로 굽고 Godot용 SpriteFrames로 바꾼다.
+- **이럴 때 말하기:** "픽셀 이펙트", "이펙트 만들어줘", "폭발/불/번개/힐 이펙트", "이펙트 색 바꿔"
+- **들어 있는 것:** `sheet_to_godot.py`(시트 JSON → `.tres`, 자체 테스트 포함)
+- **주의:** PC에 Node 18 이상이 필요하다. pixelfx 도구 자체는 돌려 보지 못했다.
 
 ### game-vfx
 픽셀아트가 아닌 이펙트(파티클·트레일·셰이더·충격파)를 게임 화풍에 맞게 만든다. *(외부 MIT 스킬, 원본 그대로)*
@@ -144,6 +151,7 @@ UI를 다듬는다. 정보 위계, 팔레트, 폰트(한글 픽셀 폰트 포함
 |---|---|
 | 새 게임 프로젝트 시작 | game-work-rules → godot-hd2d → level-design |
 | 전투 만들기 | turn-battle(뼈대) → combat-math(숫자) → game-ui-design(메뉴) → combat-impact(연출) |
+| 스킬 이펙트 추가 | pixel-fx(시트) → combat-impact(타격 시점에 재생) |
 | 캐릭터 추가 | pixel-sprite-pipeline → character-animation → pixel-outline |
 | 코드 고친 뒤 | game-playtest (실제로 되는지 확인) |
 | 출시 전 | game-check → game-polish → godot-performance |

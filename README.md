@@ -1,6 +1,6 @@
 # godot-hd2d — Claude Code 플러그인
 
-> **스킬 20개를 한 장으로 정리한 목록: [SKILLS.md](SKILLS.md)** (무엇을 하는지, 어떤 말에 켜지는지, 자주 쓰는 조합)
+> **스킬 21개를 한 장으로 정리한 목록: [SKILLS.md](SKILLS.md)** (무엇을 하는지, 어떤 말에 켜지는지, 자주 쓰는 조합)
 
 Godot 4(Forward+)에서 HD-2D 씬(3D 월드 위 2D 픽셀 캐릭터, GridMap 레벨, 그림자, Glow, DOF, 비네트, 갓레이), 8방향 캐릭터·카메라 기준 이동, 떨림 제거·손맛 같은 모션 개선, 볼류메트릭 포그·GI 같은 그래픽 품질, 3D 픽셀화 셰이더, 그래픽 마감(라이트 카드, 그림자 프록시, 데칼, 전경 가림, 흔들리는 풀, 주간·야간·던전 조명 레시피), Compatibility 렌더러 대체 기법, UI/UX(픽셀 폰트, 테마, 대화창, 패드 조작)까지 Claude에게 가르치는 스킬이다. 튜토리얼 영상 여덟 편과 공식 문서·포럼 자료에서 추출했다(출처는 `skills/godot-hd2d/SKILL.md` 끝).
 
@@ -43,6 +43,8 @@ Godot 4(Forward+)에서 HD-2D 씬(3D 월드 위 2D 픽셀 캐릭터, GridMap 레
 1.13.0 — **game-playtest**: Claude가 게임을 직접 돌려 본다. 입력 계획(JSON)을 게임에 넣어 조작하고, 엔진 녹화를 시간표시 프레임 시트로 바꿔 화면을 보고, 스크립트 오류·충돌·멈춤을 "어느 조작 직후, 영상 몇 초"로 묶은 보고서를 만든다. 무작위 입력(몽키) 포함, 게임 프로젝트는 고치지 않는다. Godot 4.7.2에서 자체 테스트 통과. watch-video의 프레임 시각 라벨도 정확해졌다(전에는 훑어보기에서 간격의 절반까지 어긋남).
 
 1.14.0 — 영상 자막에서 뽑은 두 가지: **game-work-rules**(AI와 게임 만들 때 작업 규칙 네 가지를 게임 프로젝트 CLAUDE.md에 넣는 스킬: 모르면 묻기, 동의부터 하지 않기, 직접 실행해 확인, 배운 점 기록)와 pixel-sprite-pipeline 05 문서(PixelLab 외 오픈소스 도구). watch-video는 영상이 막혀도 자막만 받아 남긴다(3회 재시도).
+
+1.15.0 — **pixel-fx**: 오픈소스 pixelfx(MIT, 코드로 그리는 픽셀 이펙트 244개)에서 고르기·색 바꾸기·새로 만들기 → 스프라이트 시트 → `sheet_to_godot.py`로 SpriteFrames(.tres). 변환기는 자체 테스트와 Godot 4.7.2 로드로 확인했고, pixelfx 도구 자체는 실행해 보지 못했다. game-work-rules에 선택 블록 "설계 규칙"(SOLID의 Godot 번역) 추가. 전체 목록은 `SKILLS.md`.
 
 ## 설치 (Claude 데스크톱 앱 Code 탭 / Claude Code)
 
